@@ -1,0 +1,167 @@
+---
+title: Doseur de nutriments
+description: Cinq pompes péristaltiques pilotées par ESPHome injectent les nutriments au millilitre, toujours dans le même ordre, sans pompe qui puisse rester allumée.
+sidebar:
+  order: 4
+---
+
+import { Aside, Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import Vue3D from '../../../../components/Vue3D.astro';
+import Schema from '../../../../components/Schema.astro';
+import service from '../../../../assets/photos/doseur-en-service.jpg';
+import interieur from '../../../../assets/photos/doseur-interieur.jpg';
+
+<Badge text="En service" variant="success" /> <Badge text="Version v1" variant="tip" /> <Badge text="Boîte v2 en cours" variant="caution" />
+
+## À quoi ça sert
+
+Une solution nutritive se prépare **au millilitre près** et **dans un ordre précis**. À la main,
+avec une seringue par bidon, c'est long et c'est là que les erreurs arrivent. Le doseur s'en
+charge : Home Assistant lui demande un volume par nutriment, il l'injecte, puis passe au suivant.
+
+<CardGrid>
+	<Image src={service} alt="Le doseur v1 en service sur l'étagère de l'abri : un tuyau par bidon de nutriment" />
+	<Image src={interieur} alt="Intérieur du doseur v1 : quatre pompes péristaltiques, ESP32 et modules MOSFET sur une plaque à bandes" />
+</CardGrid>
+
+## Comment ça marche
+
+| Élément | Rôle |
+|---|---|
+| **Pompes péristaltiques** 24 V (NKP-DA-S06B) | un galet écrase un tuyau souple : le liquide ne touche que le tuyau, et la ligne est fermée à l'arrêt, sans clapet |
+| Seeed **XIAO ESP32-C6** | reçoit les demandes de Home Assistant en WiFi et minute chaque pompe |
+| Carte **Adafruit 6318** | 8 sorties MOSFET pilotées en I2C (MCP23017) : une par pompe, 3 en réserve |
+| **MINI560 PRO** | abaisse le 24 V des pompes en 5 V pour le XIAO |
+
+**Un volume devient une durée** : `durée = volume ÷ débit`. Le débit de chaque pompe est
+**mesuré**, pas pris dans la fiche (voir [Étalonnage](#étalonnage)).
+
+**Une dose à la fois, dans l'ordre.** Home Assistant enchaîne les nutriments un par un et attend la
+fin de chaque dose, avec 30 s de circulation entre deux, pour que le précédent soit dilué avant
+l'arrivée du suivant.
+
+<Aside type="danger" title="L'ordre de dosage n'est pas négociable">
+**Micro → Calcium → Grow → Bloom → pH Down.** Mélangés concentrés, certains composants
+précipitent — le calcium avec les phosphates et sulfates du Bloom, surtout. Les pompes sont
+rangées et gravées dans cet ordre sur la boîte, de gauche à droite. Le détail est dans
+[le système](/fr/concepts/systeme/).
+</Aside>
+
+## Une pompe ne peut pas rester allumée
+
+C'est la règle de conception du firmware. Une pompe oubliée vide un bidon de concentré dans la
+solution.
+
+- **Aucun interrupteur de pompe n'est visible depuis Home Assistant.** On ne peut demander qu'une
+  **dose** (un volume) ou un **amorçage** (une durée bornée) ; chacun porte son propre arrêt, dans
+  la carte elle-même.
+- **Un redémarrage coupe tout** : toutes les sorties démarrent éteintes.
+- Le bouton **« Tout arrêter »** arrête d'abord les doses en cours, *puis* coupe les sorties.
+  L'ordre inverse laisserait une dose relancer sa pompe.
+- Si la carte est hors ligne, le dosage s'arrête proprement et l'écrit au journal.
+
+<Aside type="caution">
+Une sortie **en court-circuit** (MOSFET claqué) fait tourner sa pompe sans fin : aucun firmware n'y
+peut rien. Seule une coupure du 24 V l'arrête.
+</Aside>
+
+## La boîte v2
+
+La v1 tient sur un ESP32 DevKit et quatre modules MOSFET, sur une plaque à bandes. La v2 passe à
+**cinq pompes** (le calcium du plan 2027) dans une boîte imprimée dessinée pour elles.
+
+Tourne la boîte, coche « Éclaté » pour lever le couvercle ; la **coupe** en hauteur montre la carte
+et les moteurs.
+
+<Vue3D
+	dossier="doseur"
+	hauteur="30rem"
+	pieces={[
+		{ fichier: 'corps.3mf', nom: 'Corps', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'couvercle.3mf', nom: 'Couvercle', matiere: 'asa-signal-white', aretes: true, eclate: 50 },
+		{ fichier: 'verrou.3mf', nom: 'Verrou du XIAO', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'pompes.3mf', nom: 'Pompes NKP-DA-S06B', couleur: '#3a3d42' },
+		{ fichier: 'carte.3mf', nom: 'Adafruit 6318', couleur: '#1c1f24' },
+		{ fichier: 'xiao.3mf', nom: 'XIAO ESP32-C6', couleur: '#2f55c8' },
+		{ fichier: 'mini.3mf', nom: 'MINI560 PRO', couleur: '#3a6fb0' },
+		{ fichier: 'jack.3mf', nom: 'Jack 24 V', couleur: '#2f3338' },
+		{ fichier: 'aimants.3mf', nom: 'Aimants', couleur: '#c4c9d0', metal: true },
+	]}
+/>
+
+**Les points de conception qui comptent**
+
+- **90 × 70 × 296 mm**, cinq pompes alignées sur la face avant, tuyaux vers le bas, noms gravés
+  au-dessus de chacune.
+- **Aucune vis à l'intérieur pour l'électronique** : la carte 6318 tient sur quatre pions à côtes,
+  le MINI560 dans un berceau clipsé, le XIAO sous le verrou des [balances](/fr/projets/balances/).
+  Les cotes de ces fixations ont été validées sur des **pièces d'essai** imprimées : les trous de
+  la 6318 mesurent 2,55 mm, pas 2,5 comme l'annonce son modèle 3D.
+- **Couvercle clipsé** et **quatre aimants** insérés par l'extérieur sous le fond, comme la
+  [boîte de mesure](/fr/projets/boite-mesure/).
+- **Prise USB-C et jack 24 V à l'arrière**, à la même hauteur.
+
+| Impression | Réglage |
+|---|---|
+| Matière | ASA |
+| Imprimante | **296 mm de long** : il faut un plateau d'au moins 300 mm, ou la diagonale d'un plateau de 250 (Prusa CORE One L) |
+| Supports | aucun |
+
+## Câblage
+
+<Schema fichier="doseur-cablage" alt="Schéma de câblage de la boîte v2 : jack 24 V, MINI560 PRO et diode vers le XIAO, carte 6318 en I2C, cinq pompes sur les voies 0 à 4" />
+
+| Pièce | Quantité |
+|---|---|
+| Pompe péristaltique NKP-DA-S06B, 24 V, 0,15 A | 5 |
+| Carte Adafruit 6318 (MCP23017 + 8 MOSFET) | 1 |
+| Seeed XIAO ESP32-C6 | 1 |
+| Convertisseur MINI560 **PRO** 24 V → 5 V | 1 |
+| Diode Schottky SS34 | 1 |
+| Jack DC-022B 5,5 × 2,1 mm | 1 |
+| Bloc secteur 24 V, 2 A | 1 |
+| Aimants néodyme 19 × 9 × 4,6 mm, ou 2 vis fraisées Ø 4,5 | 4 |
+
+<Aside type="caution" title="Avant de câbler">
+- La 6318 accepte **24 V au plus**. Un bloc « 24 V » sort souvent 24,5 V à vide : **mesure-le**.
+- **MINI560 PRO** seulement : le modèle simple n'accepte que 20 V en entrée.
+- La **diode SS34** évite que l'USB et le 24 V alimentent le XIAO en même temps.
+- **Polarité des pompes** : inversée, une pompe refoule vers son bidon au lieu de doser. Au premier
+  montage, amorcer pompe par pompe : bonne pompe, bon sens.
+- Avant de brancher la première pompe : 24 V branché, XIAO débranché, **aucune pompe ne doit
+  tourner**. Sinon, une pompe peut démarrer seule au redémarrage du XIAO.
+- Pas de fusible sur l'entrée 24 V : en cas de court-circuit, seule la protection du bloc coupe.
+</Aside>
+
+## Étalonnage
+
+Le débit d'usine n'est qu'un point de départ. Pour chaque pompe :
+
+1. Mettre le tuyau de sortie dans un récipient gradué.
+2. Lancer l'**amorçage** pour une durée connue (jusqu'à 15 min : plus le volume est grand, plus la
+   lecture est précise).
+3. Débit = volume lu ÷ durée en minutes, à saisir dans Home Assistant.
+
+Relevé sur la v1 : **42 à 45 mL/min** selon la pompe, alors que la valeur de départ était 40. Les
+doses étaient donc 5 à 12 % trop fortes. **À refaire après chaque changement de tuyau** : le silicone
+se tasse et le débit dérive.
+
+<CardGrid>
+	<LinkCard title="Balances des bidons" description="Chaque bidon pèse ce qu'il lui reste : on voit ce qui est vraiment parti" href="/fr/projets/balances/" />
+	<LinkCard title="Code source sur GitHub" description="Modèles 3D (SolidCraft, 3MF) ; firmware ESPHome dans firmware/" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/models/nutrient-doser" />
+</CardGrid>
+
+## État du projet
+
+| Élément | État |
+|---|---|
+| v1 : ESP32 DevKit, 4 pompes, plaque à bandes | en service depuis août 2026, étalonnée |
+| Boîte v2 : 5 pompes, XIAO, 6318 | dessinée, fixations validées sur pièces d'essai, **pas encore imprimée** |
+| Firmware v2 (XIAO, MCP23017, pompe Calcium) | **à écrire** |
+| Dosage automatique après un appoint d'eau | volontairement manuel tant que l'EC n'est pas mesurée en continu |
+
+## Licences
+
+- **Modèle 3D** : Open Community License v1.1 + GAtt (attribution).
+- **Firmware** : MIT.

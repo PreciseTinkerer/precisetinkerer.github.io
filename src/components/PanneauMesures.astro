@@ -1,0 +1,39 @@
+---
+/**
+ * Panneau de relevés (composant Mesure du design system, pt-mesures).
+ * La page donne les valeurs ; l'état « Dans la plage » / « Hors plage » est calculé ici à partir de la cible.
+ * Une grandeur sans cible n'a ni couleur ni état. Noms et titre en capitales saisies dans le contenu.
+ */
+interface Mesure { nom: string; valeur: number; decimales?: number; unite?: string; cible?: [number, number]; note?: string }
+interface Props { titre: string; mesures: Mesure[]; lang?: 'fr' | 'en' }
+const { titre, mesures, lang = 'fr' } = Astro.props;
+const T = { fr: { ok: 'Dans la plage', hors: 'Hors plage', cible: 'cible' }, en: { ok: 'In range', hors: 'Out of range', cible: 'target' } }[lang];
+const nombre = (v: number, d = 1) => (lang === 'fr' ? v.toFixed(d).replace('.', ',') : v.toFixed(d));
+const plage = (c: [number, number], d: number) => `${T.cible} ${nombre(c[0], d)}–${nombre(c[1], d)}`;
+---
+
+<section class="pt-mesures not-content" aria-label={titre}>
+	<p class="pt-mesures__titre">{titre}</p>
+	<div class="pt-mesures__grille">
+		{mesures.map((m) => {
+			const d = m.decimales ?? 1;
+			const etat = m.cible ? (m.valeur >= m.cible[0] && m.valeur <= m.cible[1] ? 'ok' : 'hors') : null;
+			return (
+				<div class:list={['pt-mesure', etat && `pt-mesure--${etat}`]}>
+					<p class="pt-mesure__nom">{m.nom}</p>
+					<p class="pt-mesure__valeur">{nombre(m.valeur, d)}{m.unite && <small>{m.unite}</small>}</p>
+					{(m.cible || m.note) && <p class="pt-mesure__cible">{m.cible ? plage(m.cible, Math.min(d, 1)) : m.note}</p>}
+					{etat && <span class="pt-mesure__etat">{etat === 'ok' ? T.ok : T.hors}</span>}
+				</div>
+			);
+		})}
+	</div>
+</section>
+
+<style>
+	.pt-mesures { margin-top: var(--space-4); }
+	.pt-mesures p { margin-top: 0; }
+	.pt-mesures .pt-mesure__valeur { margin-top: var(--space-1); }
+	.pt-mesures .pt-mesure__cible { margin-top: var(--space-1); }
+	.pt-mesures .pt-mesure__valeur small { line-height: 1; }
+</style>

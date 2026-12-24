@@ -1,0 +1,192 @@
+<mxfile host="drawio">
+  <diagram id="boite-mesure-cablage" name="Câblage boîte de mesure">
+    <mxGraphModel dx="1240" dy="840" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1240" pageHeight="840" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="titre" value="Boîte de mesure — câblage" style="text;html=1;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="760" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="soustitre" value="XIAO dessiné USB-C en haut, broches dans leur ordre physique. Grise = broche libre. Sondes et emplacements de l'i4 de haut en bas comme sur la face avant." style="text;html=1;fontSize=12;align=left;verticalAlign=middle;fontColor=#757575;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="1000" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="chargeur" value="&lt;b&gt;Chargeur USB 5 V&lt;/b&gt;&lt;br&gt;1 A suffit (~0,5 A en pointe)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFF8E1;strokeColor=#F9A825;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="890" y="70" width="200" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="sondes_lbl" value="Sondes · câbles coaxiaux SMA" style="text;html=1;fontSize=10;fontStyle=2;align=left;verticalAlign=middle;fontColor=#546E7A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="146" width="220" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_libre" value="&lt;i&gt;libre&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;dashed=1;fillColor=#FFFFFF;strokeColor=#BDBDBD;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="40" y="172" width="220" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_rtd" value="&lt;b&gt;Sonde PT-1000&lt;/b&gt;&lt;br&gt;adaptateur BNC → SMA" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#E0F2F1;strokeColor=#23918F;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="40" y="242" width="220" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_ph" value="&lt;b&gt;Sonde pH Lab Grade&lt;/b&gt;&lt;br&gt;jamais pointe en haut" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FCE4EC;strokeColor=#C4466B;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="40" y="312" width="220" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="s_ec" value="&lt;b&gt;Sonde conductivité K 1.0&lt;/b&gt;&lt;br&gt;K = 1.0 dans le firmware" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#F3E5F5;strokeColor=#8E5BB8;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="40" y="382" width="220" height="56" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="i4" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#E8F5E9;strokeColor=#2F7A4A;" vertex="1" parent="1">
+          <mxGeometry x="330" y="150" width="360" height="370" as="geometry"/>
+        </mxCell>
+        <mxCell id="i4_face" value="face avant ↑ haut de la boîte" style="text;html=1;fontSize=10;fontStyle=2;align=left;verticalAlign=middle;fontColor=#546E7A;" vertex="1" parent="1">
+          <mxGeometry x="334" y="152" width="200" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="i4_lbl" value="&lt;b&gt;Atlas i4 InterLink&lt;/b&gt;&lt;br&gt;3 emplacements isolés + 1 non isolé&lt;br&gt;&lt;font color=&quot;#546E7A&quot;&gt;tirages 4,7 kΩ déjà sur la carte :&lt;br&gt;rien à ajouter&lt;/font&gt;" style="text;html=1;whiteSpace=wrap;fontSize=11;align=center;verticalAlign=middle;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="400" y="446" width="200" height="66" as="geometry"/>
+        </mxCell>
+        <mxCell id="i4_i2c" value="I²C · broches&lt;br&gt;mâles coudées,&lt;br&gt;dans cet ordre" style="text;html=1;fontSize=9;fontStyle=2;align=right;verticalAlign=top;fontColor=#546E7A;" vertex="1" parent="1">
+          <mxGeometry x="612" y="404" width="76" height="46" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="sma_libre" value="SMA Libre" style="whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#BDBDBD;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="330" y="188" width="80" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="sma_rtd" value="SMA Temp" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#23918F;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="330" y="258" width="80" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="sma_ph" value="SMA pH" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#C4466B;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="330" y="328" width="80" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="sma_ec" value="SMA EC" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#8E5BB8;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="330" y="398" width="80" height="24" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e4" value="&lt;b&gt;Emplacement 4&lt;/b&gt; · non isolé&lt;br&gt;&lt;i&gt;libre&lt;/i&gt;" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;dashed=1;fillColor=#FFFFFF;strokeColor=#BDBDBD;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="420" y="172" width="190" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="&lt;b&gt;Emplacement 3&lt;/b&gt; · isolé&lt;br&gt;EZO-RTD · 102 (0x66)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#E0F2F1;strokeColor=#23918F;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="420" y="242" width="190" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="&lt;b&gt;Emplacement 2&lt;/b&gt; · isolé&lt;br&gt;EZO-pH · 99 (0x63)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FCE4EC;strokeColor=#C4466B;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="420" y="312" width="190" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="&lt;b&gt;Emplacement 1&lt;/b&gt; · isolé&lt;br&gt;EZO-EC · 100 (0x64)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#F3E5F5;strokeColor=#8E5BB8;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="420" y="382" width="190" height="56" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="i_vcc" value="VCC" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#37474F;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="634" y="268" width="56" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_gnd" value="GND" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#37474F;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="634" y="304" width="56" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_sda" value="SDA" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#37474F;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="634" y="340" width="56" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="i_scl" value="SCL" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#37474F;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="634" y="376" width="56" height="24" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="xiao" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#E3F2FD;strokeColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="840" y="170" width="300" height="300" as="geometry"/>
+        </mxCell>
+        <mxCell id="xiao_usb" value="USB-C" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#9E9E9E;strokeColor=#616161;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="960" y="158" width="60" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="xiao_lbl" value="&lt;b&gt;Seeed XIAO&lt;br&gt;ESP32-C6&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font color=&quot;#E65100&quot;&gt;D4 = GPIO22 → &lt;b&gt;SDA&lt;/b&gt;&lt;br&gt;D5 = GPIO23 → &lt;b&gt;SCL&lt;/b&gt;&lt;br&gt;&lt;i&gt;I²C à 100 kHz&lt;/i&gt;&lt;/font&gt;" style="text;html=1;whiteSpace=wrap;fontSize=12;align=center;verticalAlign=middle;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="916" y="210" width="148" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="xiao_ufl" value="u.FL : pas d'antenne&lt;br&gt;GPIO14 ALWAYS_OFF" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;dashed=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="925" y="400" width="130" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="x_d0" value="D0" style="whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#BDBDBD;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="840" y="196" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_d1" value="D1" style="whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#BDBDBD;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="840" y="232" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_d2" value="D2" style="whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#BDBDBD;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="840" y="268" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_d3" value="D3" style="whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#BDBDBD;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="840" y="304" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_d4" value="D4 · SDA" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFE0B2;strokeColor=#EF6C00;fontColor=#E65100;" vertex="1" parent="1">
+          <mxGeometry x="840" y="340" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_d5" value="D5 · SCL" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFF59D;strokeColor=#F9A825;fontColor=#5D4037;" vertex="1" parent="1">
+          <mxGeometry x="840" y="376" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_d6" value="D6" style="whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#BDBDBD;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="840" y="412" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_5v" value="5V" style="whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#BDBDBD;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="196" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_gnd" value="GND" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFCDD2;strokeColor=#D32F2F;fontColor=#B71C1C;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="232" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_3v3" value="3V3" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#D7CCC8;strokeColor=#795548;fontColor=#4E342E;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="268" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_d10" value="D10" style="whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#BDBDBD;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="304" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_d9" value="D9" style="whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#BDBDBD;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="340" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_d8" value="D8" style="whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#BDBDBD;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="376" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_d7" value="D7" style="whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#BDBDBD;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="1070" y="412" width="70" height="24" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="c_rtd" value="" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#616161;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s_rtd" target="sma_rtd">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_ph" value="" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#616161;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s_ph" target="sma_ph">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="c_ec" value="" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#616161;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="s_ec" target="sma_ec">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="w_3v3" value="brun · 3V3" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#795548;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="i_vcc" target="x_3v3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="760" y="280"/>
+              <mxPoint x="760" y="540"/>
+              <mxPoint x="1170" y="540"/>
+              <mxPoint x="1170" y="280"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w_gnd" value="rouge · GND" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#D32F2F;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="i_gnd" target="x_gnd">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="740" y="316"/>
+              <mxPoint x="740" y="560"/>
+              <mxPoint x="1190" y="560"/>
+              <mxPoint x="1190" y="244"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w_sda" value="orange · SDA" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#EF6C00;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=10;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="i_sda" target="x_d4">
+          <mxGeometry x="0.55" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_scl" value="jaune · SCL" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#F9A825;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;jumpStyle=arc;jumpSize=10;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="i_scl" target="x_d5">
+          <mxGeometry x="0.55" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="fils_lbl" value="4 fils Dupont, soudés sur le XIAO · les ponts marquent des croisements sans contact" style="text;html=1;whiteSpace=wrap;fontSize=10;fontStyle=2;align=left;verticalAlign=middle;fontColor=#546E7A;" vertex="1" parent="1">
+          <mxGeometry x="780" y="482" width="380" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_usb" value="câble USB-C · 5 V" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#616161;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="chargeur" target="xiao_usb">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="notes" value="&lt;b&gt;À savoir au montage&lt;/b&gt;&lt;ul style=&quot;margin:4px 0 0 0;padding-left:18px;&quot;&gt;&lt;li&gt;&lt;b&gt;Quatre fils seulement&lt;/b&gt; : 3V3, GND, SDA, SCL. Tirages 4,7 kΩ déjà montés sur l'i4 : n'en ajouter aucun.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Connecteur I²C de l'i4&lt;/b&gt; : de haut en bas VCC, GND, SDA, SCL, comme sur le dessin (vérifié sur la carte le 15/10/2026). Dupont femelles sur les broches mâles coudées, en bas de l'i4 dans la boîte ; fils soudés sur le XIAO, sous la barre du verrou (5,85 mm de place en v4).&lt;/li&gt;&lt;li&gt;&lt;b&gt;EZO basculés en I²C avant d'être enfichés&lt;/b&gt; : ils sortent d'usine en UART. Bascule hors carte, broche à ponter propre à chaque circuit : procédure dans la fiche technique de chaque EZO.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Les 3 EZO dans les 3 emplacements isolés&lt;/b&gt;, le 4e (non isolé) reste libre : deux sondes non isolées dans la même eau se perturbent.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Alimentation par l'USB-C seulement.&lt;/b&gt; ⚠️ La broche 5V du XIAO est une entrée : jamais l'USB et une alimentation externe 5 V en même temps.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Antenne&lt;/b&gt; : GPIO3 et GPIO14 en ALWAYS_OFF, céramique interne. ⚠️ Débrancher l'u.FL seulement après avoir flashé ce firmware, carte vérifiée ; ne jamais remettre GPIO14 en ALWAYS_ON sans antenne branchée (carte injoignable en OTA).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Budget 3V3&lt;/b&gt; : ~300 mA typique, ~500 mA en pointe, pour 700 mA disponibles sur la broche.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Couleurs des fils du montage&lt;/b&gt; (relevées le 15/10/2026) : brun 3V3, rouge GND, orange SDA, jaune SCL. ⚠️ &lt;b&gt;Le rouge est la masse&lt;/b&gt;, pas le + : ne pas s'y fier par habitude.&lt;/li&gt;&lt;/ul&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fontSize=11;align=left;verticalAlign=top;spacing=12;fillColor=#FAFAFA;strokeColor=#BDBDBD;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="40" y="590" width="1160" height="235" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

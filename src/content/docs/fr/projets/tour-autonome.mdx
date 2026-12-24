@@ -1,0 +1,115 @@
+---
+title: Tour autonome
+description: Une tour hydroponique complète à elle seule — bac, pompe, aération et pots — à poser n'importe où, sans le reste du système.
+sidebar:
+  order: 6
+---
+
+import { Aside, Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import Lien from '../../../../components/Lien.astro';
+import LienCarte from '../../../../components/LienCarte.astro';
+import Vue3D from '../../../../components/Vue3D.astro';
+import salades from '../../../../assets/photos/tour-isolant.jpg';
+import entiere from '../../../../assets/photos/tour-entiere.jpg';
+
+<Badge text="Plus d'actualité" variant="default" /> <Badge text="Tours v1, saison 2026" variant="tip" />
+
+## À quoi ça sert
+
+Tu veux **une tour, pas tout un système** ? Cette version a tout ce qu'il lui faut : son propre
+réservoir dans le bac du pied, sa pompe, son aération et sa vanne à flotteur. Une prise et de l'eau
+suffisent. C'est la première version de mes <Lien href="/fr/projets/tours/">tours hydroponiques</Lien> ; trois d'entre elles ont tourné toute la saison 2026.
+
+<CardGrid>
+	<Image src={entiere} class="haute" alt="Une tour entière en service, du réservoir noir au sommet, arrière-plan flouté" />
+	<Image src={salades} alt="Le pied d'une tour : son réservoir emballé dans un isolant à bulles aluminium, basilic dans les premiers pots" />
+</CardGrid>
+
+## Comment ça marche
+
+L'eau fait une boucle fermée, du bac au sommet et retour :
+
+| Étape | Où |
+|---|---|
+| 1. La **pompe** au fond du bac refoule la solution | par le tube de la pompe, jusqu'au pot du bas |
+| 2. Elle monte par le **tube central** des pots, emboîtés en colonne | au cœur de la colonne |
+| 3. Elle ressort par les trois fenêtres de la **tête centrale** | dans le pot du haut |
+| 4. Le **pot du haut** a un fond percé de six trous | elle pleut sur les cubes des paniers |
+| 5. Elle traverse les cubes de pot en pot, puis le **filtre** du pot du bas | et retombe dans le bac |
+
+À côté de la boucle :
+
+- La **pompe à air** aère la solution du bac.
+- La **vanne à flotteur** garde le niveau du bac quand on la relie à une arrivée d'eau ou à un plus
+  grand réservoir. Sans elle, on remplit le bac à la main.
+- Le pot du haut porte une **jauge gravée** « min » / « max ».
+
+Tourne la tour, et utilise la **coupe en long** pour voir le tube central qui traverse les pots,
+et la pompe au fond du bac.
+
+<Vue3D
+	dossier="tour-v1"
+	hauteur="36rem"
+	pieces={[
+		{ fichier: 'etage.3mf', nom: 'Pots (8)', matiere: 'asa-signal-white', aretes: true, poses: 'etage' },
+		{ fichier: 'tete.3mf', nom: 'Pot du haut, tête et couvercle', matiere: 'asa-signal-white', aretes: true, eclate: 80 },
+		{ fichier: 'plug.3mf', nom: 'Bouchons de poche (2)', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'down.3mf', nom: 'Pot du bas', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'mesh.3mf', nom: 'Filtre en mousse', couleur: '#5b6168' },
+		{ fichier: 'pipe.3mf', nom: 'Tube de la pompe', couleur: '#e6eaee' },
+		{ fichier: 'bac.3mf', nom: 'Bac', matiere: 'asa-jet-black', aretes: true },
+		{ fichier: 'bac_cover.3mf', nom: 'Couvercle du bac', matiere: 'asa-jet-black', aretes: true },
+		{ fichier: 'bac_plug.3mf', nom: 'Bouchon du couvercle', matiere: 'asa-jet-black', aretes: true },
+		{ fichier: 'bac_down.3mf', nom: 'Fond du bac', matiere: 'asa-jet-black', aretes: true },
+		{ fichier: 'socle.3mf', nom: 'Socle, jambes et pieds', matiere: 'asa-jet-black', aretes: true },
+		{ fichier: 'pompes.3mf', nom: 'Pompe, pompe à air, vanne à flotteur', couleur: '#4a5058' },
+		{ fichier: 'panier.3mf', nom: 'Paniers', couleur: '#3a4047', poses: 'panier' },
+		{ fichier: 'substrat.3mf', nom: 'Cubes de laine de roche', couleur: '#cdbb8c', poses: 'substrat' },
+	]}
+/>
+
+| Pièce | Rôle |
+|---|---|
+| **Pot** Ø 130 × 156 mm | trois poches inclinées à 45°, un panier Ø 65 dans chacune, un **tube central** pour la montée d'eau ; les pots se clipsent par une baïonnette |
+| **Pot du haut** et **tête centrale** | répartissent l'eau : fond percé de six trous, jauge « min » / « max » |
+| **Pot du bas** | sans poche, posé sur le couvercle du bac, il porte le filtre en mousse |
+| **Bac** Ø 215 mm | le réservoir, avec son couvercle et son fond |
+| **Socle** | plateau sous le bac, trois jambes inclinées à 35° et trois pieds |
+| **Bouchon de poche** | ferme une poche qu'on laisse vide |
+| **Bouchon du couvercle** | ferme l'ouverture en croissant du couvercle du bac, le long de la colonne |
+
+**Modulaire** : on ajoute ou retire des pots. Mes tours en avaient 7 ; le modèle en montre 8.
+
+<Aside type="caution">
+- Surveille le **niveau du bac** si la vanne à flotteur n'est pas reliée : une pompe qui tourne à
+  sec s'abîme, et la laine de roche sèche vite au soleil.
+- Pompe et pompe à air sont des appareils **secteur près de l'eau** : prise protégée par un
+  disjoncteur différentiel, câbles en boucle d'égouttage.
+</Aside>
+
+**Piloter les cycles** : une simple prise programmable ou connectée suffit pour faire tourner la
+pompe par cycles. Chez moi, chaque tour avait son relais Shelly, piloté par Home Assistant.
+
+| Impression | Réglage |
+|---|---|
+| Matière | **ASA** (dehors, au soleil) ; bac et socle en noir, le reste en blanc |
+
+**À acheter** : une petite pompe immergée, une petite pompe à air, une vanne à flotteur, des
+paniers Ø 65 et des cubes de laine de roche de 40 mm, un disque de mousse Ø 125 pour le filtre.
+
+## État du projet
+
+| Élément | État |
+|---|---|
+| 3 tours de 7 pots | imprimées, en service en 2026 |
+| Suite | les tours du système 2027 passent à la <Lien href="/fr/projets/tours/">v2</Lien> : arrosage commun au goutte-à-goutte, pas de bac par tour |
+
+<CardGrid>
+	<LienCarte title="Tours v2" description="La version du système 2027 : goutteurs, pattes, tour tournante" href="/fr/projets/tours/" />
+	<LinkCard title="Code source et modèles" description="Modèles SolidCraft et fichiers 3MF" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/models/standalone-tower" />
+</CardGrid>
+
+## Licence
+
+**Modèle 3D** : Open Community License v1.1 + GAtt (attribution).

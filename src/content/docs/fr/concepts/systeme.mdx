@@ -1,0 +1,169 @@
+---
+title: Le système
+description: Quatre circuits hydroponiques indépendants, une boucle de mesure commune, un dosage automatique, pilotés par Home Assistant — saison 2027.
+sidebar:
+  order: 1
+---
+
+import { Aside, Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import Lien from '../../../../components/Lien.astro';
+import Schema from '../../../../components/Schema.astro';
+import recolte from '../../../../assets/photos/recolte.jpg';
+import potimarron from '../../../../assets/photos/melons.jpg';
+import futs from '../../../../assets/photos/dutch-buckets-rail.jpg';
+import bucket from '../../../../assets/photos/courgette-bucket.jpg';
+
+<Badge text="En cours" variant="caution" /> <Badge text="Saison 2027" variant="tip" />
+
+Des légumes cultivés **sans terre, en plein air** : les racines reçoivent une eau enrichie en
+nutriments, qui retourne ensuite à son réservoir. Chaque famille de plantes a **son propre
+circuit**, avec sa propre recette. Tout ce qui peut l'être est **mesuré et automatisé**, mais
+chaque automatisme a un garde-fou, et rien ne se fait à l'aveugle.
+
+Ce qui a réellement tourné en 2026, avant ce système : [l'installation 2026](/fr/concepts/installation-2026/).
+
+<Schema fichier="systeme" alt="Vue d'ensemble 2027 : quatre circuits A, B, C, R reliés à une boucle de mesure commune, alimentée en eau du réseau et en nutriments, pilotée par Home Assistant" />
+
+## Quatre circuits, quatre recettes
+
+Une laitue, un chou, une tomate et une carotte n'ont pas le même appétit. Les mettre sur la
+même solution, c'est servir mal tout le monde : en 2026, tomates et courges partageaient la
+même eau — courges parfaites, tomates ratées. En 2027, les cultures sont **regroupées par
+besoins**, et chaque groupe a son circuit.
+
+| Circuit | Cultures | Support | EC visée (mS/cm) | pH |
+|---|---|---|---|---|
+| **A** — feuillage léger | salades, mâche, épinard, basilic, persil, ciboulette… | 3 tours de 7 étages | 0,8 – 1,5 | 5,5 – 6,0 |
+| **B** — choux | chou rouge, brocoli, chou-fleur, bettes, céleri, fenouil, pak choï | 2 tours de 9 étages | 2,0 – 2,6 | 6,0 – 6,2 |
+| **C** — légumes fruits | tomates, poivrons, courges, concombres, haricots à rame | 24 *Dutch buckets*, palissage de 2,5 m | 2,2 – 2,6 | 5,5 – 6,5 |
+| **R** — racines | carottes, betteraves, radis, navets | tubes de sable, un plant par tube | 1,0 – 1,8 | 6,0 – 6,5 |
+
+L'**EC** (conductivité électrique) mesure la quantité de sels dissous, donc de nutriments : c'est
+le chiffre qu'on surveille au quotidien, avec le **pH**.
+
+<CardGrid>
+	<Image src={recolte} alt="Une récolte de la saison 2026 sur la table : salade, courgettes, oignons blancs et autres" />
+	<Image src={potimarron} alt="Deux melons sur le palissage, saison 2026" />
+</CardGrid>
+
+## Un circuit
+
+Chaque circuit est une boucle fermée, identique pour les quatre :
+
+1. Un **fût de 120 L** (environ 100 L utiles) contient la solution nutritive.
+2. Une **pompe** l'envoie vers les cultures, à travers un filtre et un réducteur de pression.
+   Une partie revient directement dans le fût par une buse Venturi, qui brasse et aère.
+3. Une **vanne motorisée** ouvre l'arrosage, ce qui permet aussi de brasser ou de mesurer sans
+   arroser.
+4. L'eau qui traverse les cultures descend dans un **puisard**, d'où une seconde pompe la remonte
+   dans le fût. Rien ne se perd, et **aucune eau ne passe d'un circuit à l'autre**.
+
+Chaque fût a sa <Lien href="/fr/projets/carte-reservoir/">carte électronique</Lien> : hauteur d'eau mesurée par la **pression au fond**, niveaux
+haut et bas, température. Une pompe à air commune oxygène les quatre fûts.
+
+<CardGrid>
+	<Image src={futs} alt="Deux Dutch buckets du circuit C sur leur tuyau d'évacuation, tuteurs et goutte-à-goutte, saison 2026" />
+	<Image src={bucket} alt="Une courgette et ses fleurs à côté d'un Dutch bucket, saison 2026" />
+</CardGrid>
+
+## La boucle de mesure : un seul jeu de sondes
+
+pH, EC, température et oxygène dissous sont mesurés par des **sondes Atlas Scientific** de
+qualité laboratoire. Elles sont chères et s'étalonnent : il n'y en a qu'**un seul jeu** pour les
+quatre circuits.
+
+La <Lien href="/fr/projets/boite-vannes/">**boîte de vannes**</Lien> (douze vannes motorisées) choisit quel fût envoie son eau dans une
+**colonne de mesure** verticale : débitmètre, température, EC, pH, oxygène. L'eau ressort en bas
+et retourne dans **son** fût.
+
+- **Changer de fût** : on ouvre le retour du fût précédent, la colonne se vide par gravité dans
+  ce fût ; on referme, puis on remplit avec le nouveau. Aucune eau ne se mélange, aucune n'est
+  jetée.
+- **Entre deux mesures, la colonne reste pleine** : la sonde d'oxygène s'abîme à l'air.
+- Les vannes sont **fermées sans courant** : une panne électrique ferme tout, la colonne reste
+  pleine.
+
+<Aside type="caution" title="Ordre des vannes">
+Ouvrir le **retour** avant l'**aller**, fermer l'aller avant le retour. Une arrivée ouverte sur
+une colonne sans sortie la met en pression.
+</Aside>
+
+## Le dosage : directement dans la colonne de mesure
+
+Les nutriments sont des concentrés liquides en trois parties (Terra Aquatica TriPart : Micro,
+Grow, Bloom), plus du **nitrate de calcium** et un acide pour baisser le pH. Chaque bidon est posé
+sur une **balance** qui dit ce qu'il reste, et a sa **pompe péristaltique** et son **propre point
+d'injection** dans la colonne de mesure. On dose donc là où l'on mesure : la sonde voit l'effet de
+chaque dose.
+
+<Aside type="danger" title="L'ordre de dosage n'est pas négociable">
+**Micro → Calcium → Grow → Bloom → pH Down**, en laissant l'eau circuler entre chaque.
+Mélangés concentrés, certains composants précipitent — le calcium avec les phosphates et sulfates
+du Bloom, surtout : ils forment un dépôt que les plantes ne peuvent plus absorber. Les bidons, les
+pompes et les points d'injection sont rangés dans cet ordre.
+</Aside>
+
+L'eau du robinet est **dure et alcaline** : elle apporte déjà du calcium et fait remonter le pH à
+chaque appoint. D'où **pas de « pH Up »**, et un dosage en deux temps : environ 70 %, on fait
+circuler, on remesure, puis on complète. **L'EC mesurée fait foi**, pas la recette.
+
+<LinkCard title="Balances des bidons" description="Une balance WiFi à écran sous chaque bidon — la fiche complète" href="/fr/projets/balances/" />
+
+## L'eau : des appoints, mais bornés
+
+L'eau du réseau entre elle aussi **par la colonne de mesure**, et descend dans le fût qui en a
+besoin. Elle passe d'abord par un clapet et un réducteur de pression ; les retours débouchent
+**au-dessus** de l'eau des fûts, pour qu'une solution nutritive ne puisse jamais remonter dans le
+réseau d'eau potable. L'eau de pluie viendra plus tard par le même chemin.
+
+<Aside type="caution" title="Le verrou anti-vidange">
+En 2026, une nuit de tempête, des bacs se sont renversés : le réservoir se vidait, la vanne le
+remplissait, neuf fois de suite — **630 L** partis dans le sol. Depuis, après **deux appoints en
+12 heures**, le troisième est refusé, la vanne est fermée et le téléphone reçoit une alerte. Il
+faut **réarmer à la main** : une fuite ne doit jamais pouvoir se réarmer toute seule.
+</Aside>
+
+## Le cerveau : Home Assistant
+
+Chaque appareil est une **petite carte ESP32** autonome qui parle en WiFi à
+**Home Assistant**, la domotique qui tourne en permanence sur un Raspberry Pi. Le firmware des
+cartes est écrit avec **ESPHome**.
+
+| Home Assistant… | Exemple |
+|---|---|
+| garde l'historique | courbes de volume, pH, EC et température par fût |
+| décide | quel fût mesurer, quand faire l'appoint, quelle dose injecter |
+| tient un journal | vanne restée ouverte, pompe qui ne consomme plus, carte hors ligne |
+| prévient | notification sur le téléphone pour ce qui demande une intervention |
+
+**Une mesure qui manque est affichée comme inconnue, jamais comme zéro.** Un fût annoncé vide
+alors que le capteur s'est simplement tu déclencherait de fausses alertes, ou pire, des appoints.
+
+## Le schéma fluidique complet
+
+Pour qui veut construire : toute la tuyauterie, vanne par vanne. Page 1, les quatre circuits ;
+page 2, les équipements communs (eau claire, boucle de mesure, dosage, aération), dessinés en
+hauteur — le haut du dessin est le haut de l'installation. Touche un schéma pour l'ouvrir en grand.
+
+<Schema fichier="fluidique-2027-1" source="fluidique-2027" alt="Schéma fluidique, page 1 : les quatre circuits A, B, C et R, chacun avec fût, pompe, centrale de filtration, vanne d'irrigation, cultures, puisard et capteurs" />
+
+<Schema fichier="fluidique-2027-2" source="fluidique-2027" alt="Schéma fluidique, page 2 : collecteurs amont et aval, bloc de mesure vertical, injections des cinq nutriments, eau de ville et de pluie, aération" />
+
+## Où en est chaque partie
+
+| Partie | État |
+|---|---|
+| Balances des bidons | <Badge text="en service" variant="success" /> |
+| Boîte de mesure (pH, EC, température) | <Badge text="en service" variant="success" /> |
+| Verrou anti-vidange des appoints | <Badge text="en service" variant="success" /> |
+| Tours hydroponiques, boîte des pompes de dosage | <Badge text="sur plans" variant="note" /> |
+| Boîte de vannes, carte réservoir (niveau par pression) | <Badge text="sur plans" variant="note" /> |
+| Oxygène dissous, nitrate de calcium | <Badge text="choisis" variant="note" /> |
+| Quatre circuits montés | <Badge text="printemps 2027" variant="caution" /> |
+
+<Aside type="caution" title="Eau et électricité">
+Une installation hydroponique mélange de l'eau, des pompes et du 230 V. Tout ce qui est branché
+au secteur reste hors de portée des éclaboussures, sur une prise protégée par un disjoncteur
+différentiel. Les cartes électroniques de ce site sont en 5 V ou 24 V.
+</Aside>

@@ -1,0 +1,167 @@
+---
+/**
+ * Courbe d'une mesure au fil des jours (une seule série) : moyenne quotidienne, bande de la plage cible,
+ * ligne coupée là où il manque des jours, valeur la plus basse et dernière valeur étiquetées.
+ * Survol ou flèches du clavier : réticule et bulle (date, moyenne, minimum, maximum). Tableau des valeurs sous la courbe.
+ * Couleurs du design system : trait water 2 px, bande leaf à 12 %, grille line, textes ink / ink-muted.
+ * Libellés (titre, en-têtes, date de la bulle) en Plex Sans ; valeurs et graduations en Plex Mono.
+ * Relu avec le skill dataviz le 19/12/2026 : une série sans légende, trait 2 px, points 8 px cerclés du fond,
+ * réticule et bulle au survol et au clavier, tableau des valeurs, une seule échelle.
+ */
+interface Props {
+	titre: string;
+	note: string;
+	donnees: [string, number, number, number][];   // date ISO, moyenne, min, max
+	cible: [number, number];
+	domaine: [number, number];
+	pas?: number;
+	decimales?: number;
+	unite?: string;
+	lang?: 'fr' | 'en';
+}
+const { titre, note, donnees, cible, domaine, pas = 1, decimales = 1, unite = '', lang = 'fr' } = Astro.props;
+const T = {
+	fr: { cible: 'cible', table: 'Tableau des valeurs', date: 'Date', moy: 'Moyenne', min: 'Minimum', max: 'Maximum', locale: 'fr-CH' },
+	en: { cible: 'target', table: 'Table of values', date: 'Date', moy: 'Average', min: 'Minimum', max: 'Maximum', locale: 'en-GB' },
+}[lang];
+const decAxe = pas < 1 ? 1 : 0;
+const decCible = cible.every(Number.isInteger) ? 0 : Math.min(decimales, 1);
+const nb = (v: number, d = decimales) => (lang === 'fr' ? v.toFixed(d).replace('.', ',') : v.toFixed(d));
+const jour = (iso: string) => new Date(iso + 'T12:00:00Z');
+const court = new Intl.DateTimeFormat(T.locale, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+
+// Géométrie en unités du viewBox. Deux mises en page : large (colonne d'ordinateur) et étroite (téléphone),
+// pour que les textes gardent 12 px à l'écran ; le conteneur choisit (requête de conteneur).
+const JOUR = 86400000;
+const t0 = jour(donnees[0][0]).getTime(), t1 = jour(donnees[donnees.length - 1][0]).getTime();
+const graduationsY: number[] = [];
+for (let v = domaine[0]; v <= domaine[1] + 1e-9; v += pas) graduationsY.push(+v.toFixed(6));
+// Graduations des dates : le 1er et le 15 de chaque mois compris dans la période
+const graduationsX: string[] = [];
+for (let t = t0; t <= t1; t += JOUR) {
+	const j = new Date(t).getUTCDate();
+	if (j === 1 || j === 15) graduationsX.push(new Date(t).toISOString().slice(0, 10));
+}
+const bas = donnees.reduce((a, r) => (r[1] < a[1] ? r : a));
+const fin = donnees[donnees.length - 1];
+const mise = (nom: string, L: number, H: number) => {
+	const g = 30, d = 12, h = 12, b = 28;
+	const X = (iso: string) => g + ((jour(iso).getTime() - t0) / (t1 - t0)) * (L - g - d);
+	const Y = (v: number) => h + ((domaine[1] - v) / (domaine[1] - domaine[0])) * (H - h - b);
+	const segments: string[] = [];   // ligne coupée aux jours manquants
+	donnees.forEach(([iso, m], i) => {
+		const suite = i > 0 && jour(iso).getTime() - jour(donnees[i - 1][0]).getTime() <= JOUR * 1.5;
+		if (suite) segments[segments.length - 1] += ` L${X(iso).toFixed(1)} ${Y(m).toFixed(1)}`;
+		else segments.push(`M${X(iso).toFixed(1)} ${Y(m).toFixed(1)}`);
+	});
+	const points = donnees.map(([iso, m, mi, ma]) => ({ x: +X(iso).toFixed(1), y: +Y(m).toFixed(1), date: court.format(jour(iso)), moy: nb(m), min: nb(mi), max: nb(ma) }));
+	return { nom, L, H, g, d, h, b, X, Y, segments, points };
+};
+const mises = [mise('large', 720, 280), mise('etroit', 360, 220)];
+const points = mises[0].points;
+---
+
+<figure class="courbe not-content">
+	<figcaption class="titre">{titre}</figcaption>
+	<div class="zone">
+		{mises.map(({ nom, L, H, g, d, h, b, X, Y, segments, points }) => (
+			<svg class={nom} viewBox={`0 0 ${L} ${H}`} role="img" aria-label={`${titre}. ${note}`} tabindex="0" data-points={JSON.stringify(points)} data-l={L}>
+				<rect class="bande" x={g} width={L - g - d} y={Y(cible[1])} height={Y(cible[0]) - Y(cible[1])} />
+				<text class="etiquette-cible" x={L - d - 6} y={Y(cible[1]) + 16} text-anchor="end">{T.cible} {nb(cible[0], decCible)}–{nb(cible[1], decCible)}{unite ? ' ' + unite : ''}</text>
+				{graduationsY.map((v) => (
+					<g>
+						<line class="grille" x1={g} x2={L - d} y1={Y(v)} y2={Y(v)} />
+						<text class="axe" x={g - 8} y={Y(v) + 4} text-anchor="end">{nb(v, decAxe)}</text>
+					</g>
+				))}
+				{graduationsX.map((iso) => <text class="axe" x={X(iso)} y={H - 8} text-anchor="middle">{court.format(jour(iso))}</text>)}
+				{segments.map((s) => <path class="trait" d={s} />)}
+				<circle class="point" cx={X(bas[0])} cy={Y(bas[1])} r="4" />
+				<text class="valeur" x={X(bas[0])} y={Y(bas[1]) + 20} text-anchor="middle">{nb(bas[1])}, {court.format(jour(bas[0]))}</text>
+				<circle class="point" cx={X(fin[0])} cy={Y(fin[1])} r="4" />
+				<text class="valeur" x={X(fin[0]) - 8} y={Y(fin[1]) - 10} text-anchor="end">{nb(fin[1])}</text>
+				<line class="reticule" x1="0" x2="0" y1={h} y2={H - b} />
+				<circle class="curseur" r="5" cx="-20" cy="-20" />
+			</svg>
+		))}
+		<div class="bulle" hidden></div>
+	</div>
+	<p class="note">{note}</p>
+	<details>
+		<summary>{T.table}</summary>
+		<table>
+			<thead><tr><th>{T.date}</th><th>{T.moy}</th><th>{T.min}</th><th>{T.max}</th></tr></thead>
+			<tbody>{points.map((p) => <tr><td>{p.date}</td><td>{p.moy}</td><td>{p.min}</td><td>{p.max}</td></tr>)}</tbody>
+		</table>
+	</details>
+</figure>
+
+<script>
+	// Réticule et bulle : la souris ou les flèches choisissent le jour le plus proche
+	document.querySelectorAll<SVGSVGElement>('.courbe svg').forEach((svg) => {
+		const fig = svg.closest<HTMLElement>('.courbe')!;
+		const bulle = fig.querySelector<HTMLElement>('.bulle')!;
+		const ret = svg.querySelector<SVGLineElement>('.reticule')!;
+		const cur = svg.querySelector<SVGCircleElement>('.curseur')!;
+		const pts: { x: number; y: number; date: string; moy: string; min: string; max: string }[] = JSON.parse(svg.dataset.points!);
+		const largeur = +svg.dataset.l!;
+		let i = -1;
+		const montrer = (k: number) => {
+			i = Math.max(0, Math.min(pts.length - 1, k));
+			const p = pts[i];
+			ret.setAttribute('x1', String(p.x)); ret.setAttribute('x2', String(p.x));
+			cur.setAttribute('cx', String(p.x)); cur.setAttribute('cy', String(p.y));
+			fig.classList.add('active');
+			bulle.hidden = false;
+			bulle.innerHTML = `<strong>${p.date}</strong><span>${p.moy}</span><small>${p.min} – ${p.max}</small>`;
+			const r = svg.getBoundingClientRect(), e = r.width / largeur;
+			const x = p.x * e, y = p.y * e;
+			bulle.style.left = `${Math.min(Math.max(x, 60), r.width - 60)}px`;
+			bulle.style.top = `${y}px`;
+		};
+		const cacher = () => { fig.classList.remove('active'); bulle.hidden = true; };
+		svg.addEventListener('pointermove', (ev) => {
+			const r = svg.getBoundingClientRect(), x = ((ev.clientX - r.left) / r.width) * largeur;
+			let k = 0;
+			pts.forEach((p, j) => { if (Math.abs(p.x - x) < Math.abs(pts[k].x - x)) k = j; });
+			montrer(k);
+		});
+		svg.addEventListener('pointerleave', cacher);
+		svg.addEventListener('blur', cacher);
+		svg.addEventListener('focus', () => montrer(i < 0 ? pts.length - 1 : i));
+		svg.addEventListener('keydown', (ev) => {
+			if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); montrer(i + (ev.key === 'ArrowLeft' ? -1 : 1)); }
+			if (ev.key === 'Escape') cacher();
+		});
+	});
+</script>
+
+<style>
+	.courbe { margin: var(--space-4) 0 0; background: var(--panel); border-radius: var(--radius-md); padding: var(--space-4); }
+	.titre { margin: 0 0 var(--space-4); font: 600 13px/18px var(--font-sans); color: var(--ink-muted); }
+	.zone { position: relative; container-type: inline-size; }
+	@container (max-width: 520px) { .large { display: none !important; } }
+	@container (min-width: 521px) { .etroit { display: none !important; } }
+	svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+	svg:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+	.bande { fill: var(--leaf); opacity: 0.12; }
+	.grille { stroke: var(--line); stroke-width: 1; }
+	.axe, .etiquette-cible { font: 400 12px var(--font-mono); fill: var(--ink-muted); }
+	.trait { fill: none; stroke: var(--water); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+	.point, .curseur { fill: var(--water); stroke: var(--panel); stroke-width: 2; }
+	.valeur { font: 500 13px var(--font-mono); fill: var(--ink); }
+	.reticule { stroke: var(--line-strong); stroke-width: 1; opacity: 0; }
+	.curseur { opacity: 0; }
+	.active .reticule, .active .curseur { opacity: 1; }
+	.bulle { position: absolute; transform: translate(-50%, calc(-100% - 12px)); pointer-events: none; display: grid; gap: 0; padding: var(--space-1) var(--space-2); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); font: 400 13px/18px var(--font-mono); color: var(--ink); white-space: nowrap; text-align: center; }
+	.bulle :global(strong) { font: 600 13px/18px var(--font-sans); color: var(--ink-muted); }
+	.bulle :global(span) { font: 500 16px/22px var(--font-mono); }
+	.bulle :global(small) { color: var(--ink-muted); }
+	.bulle[hidden] { display: none; }
+	.note { margin: var(--space-2) 0 0; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+	details { margin-top: var(--space-2); font-size: 14px; }
+	summary { cursor: pointer; color: var(--leaf); }
+	table { margin-top: var(--space-2); width: 100%; border-collapse: collapse; font: 400 13px/20px var(--font-mono); }
+	th { text-align: left; font: 600 13px/18px var(--font-sans); color: var(--ink-muted); border-bottom: 1px solid var(--line-strong); padding: var(--space-1) var(--space-2) var(--space-1) 0; }
+	td { border-bottom: 1px solid var(--line); padding: 2px var(--space-2) 2px 0; }
+</style>

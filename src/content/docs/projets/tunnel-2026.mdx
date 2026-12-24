@@ -1,0 +1,99 @@
+---
+title: 2026 tunnel
+description: The growing tunnel of the 2026 season — wooden frame, curved wire mesh and ten Dutch buckets for squash, with its printed parts.
+sidebar:
+  label: 2026 tunnel (v1)
+---
+
+import { Aside, Badge, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import Lien from '../../../components/Lien.astro';
+import LienCarte from '../../../components/LienCarte.astro';
+import Vue3D from '../../../components/Vue3D.astro';
+import face from '../../../assets/photos/tunnel-face.jpg';
+import debut from '../../../assets/photos/tunnel-debut-saison.jpg';
+import toit from '../../../assets/photos/tunnel-courges-toit.jpg';
+
+<Badge text="No longer current" variant="default" /> <Badge text="Version v1, 2026 season" variant="tip" />
+
+## What it is for
+
+A **growing tunnel** for plants that climb and get heavy: squash, courgettes, cucumbers, melons.
+Ten *Dutch buckets* stand in a row under a wooden frame; the stems climb the side mesh, go over
+the roof, and the fruit hangs in the air.
+It was circuit C of the <Lien href="/concepts/installation-2026/">2026 setup</Lien>.
+
+<Image src={face} alt="The tunnel in full season, seen from the front: squash and cucumbers on the mesh, black buckets lined up at the bottom" />
+
+<CardGrid>
+	<Image src={debut} alt="Start of the season: the buckets still empty on their shelves on each side, the blue drum in the middle of the tunnel" />
+	<Image src={toit} alt="Squash hanging under the tunnel roof, between the rafters and the mesh" />
+</CardGrid>
+
+## How it works
+
+| Step | Where |
+|---|---|
+| 1. The solution reaches the **dripper** in each bucket | a ring with ten holes, around the foot of the plant |
+| 2. It flows through the substrate of the **bucket** (12 L Bato) | closed by a printed **lid** |
+| 3. Excess water goes to a **collector** Ø 50 mm | one pipe under each row, drilled under each bucket |
+| 4. Both collectors join the **sump** | a 30 L tub at the end of the tunnel, through HT-50 pipes |
+
+Turn the tunnel, then use the **cross-section** to see a bucket on its shelf, and the collector
+under its raised bottom.
+
+<Vue3D
+	dossier="tunnel-v1"
+	lang="en"
+	hauteur="36rem"
+	pieces={[
+		{ fichier: 'ossature.3mf', nom: 'Wooden frame', couleur: '#c49a63' },
+		{ fichier: 'grillage.3mf', nom: 'Wire mesh', couleur: '#9aa4ad', metal: true },
+		{ fichier: 'couvercle.3mf', nom: 'Lids, half A (10)', matiere: 'asa-jet-black', aretes: true, eclate: 60 },
+		{ fichier: 'couvercle_b.3mf', nom: 'Lids, half B (10)', matiere: 'asa-jet-black', aretes: true, eclate: 60 },
+		{ fichier: 'goutteur.3mf', nom: 'Ring dripper', matiere: 'asa-jet-black', aretes: true },
+		{ fichier: 'insert.3mf', nom: 'Foam inserts (10)', couleur: '#5b6168' },
+		{ fichier: 'seau.3mf', nom: 'Bato 12 L buckets (10)', couleur: '#26292d' },
+		{ fichier: 'collecteurs.3mf', nom: 'Collectors Ø 50', couleur: '#c8cdd2' },
+		{ fichier: 'evacuation.3mf', nom: 'HT-50 pipes and elbows', couleur: '#8a9096' },
+		{ fichier: 'puisard.3mf', nom: 'Sump', couleur: '#b4bac0' },
+	]}
+/>
+
+| Part | Role |
+|---|---|
+| **Frame** | 70 × 35 mm wood: 2000 mm long, 1264 wide, 2282 high; 10 bucket shelves at a 400 mm pitch, 5 on each side |
+| **Wire mesh** | Ø 2 mm wire, 50 mm mesh: two straight sides and a half-round roof of 600 mm radius |
+| **Lid** (printed) | two **identical** halves, one turned half a turn; they clip together and interlock with a bead in a groove; a Ø 52 collar in the middle holds the insert |
+| **Ring dripper** (printed) | hollow ring Ø 118, ten Ø 1.2 holes on top, a barbed fitting for 5 / 6 tubing; held in the bucket by the lid |
+| **Insert** | Ø 48 × 19 foam disc, star-slit, held in the lid collar |
+| **Collector** | Ø 50 mm pipe on the shelves, under the raised bottom of the buckets |
+
+<Aside type="caution">
+- The model does **not drill the sump**: plan two Ø 50 holes for the return pipes.
+- In the model, the ridge wire is **buried in the ridge beam**: lower the beam by 2.5 mm,
+  or raise the roof by the same amount.
+</Aside>
+
+| Printing | Setting |
+|---|---|
+| Material | **Black ASA** (outdoors, in the sun) |
+
+**To buy**: 10 Bato 30 × 25 buckets (12 L), a 30 L Utz Rako tub for the sump, HT-50 pipes and
+elbows, Ø 50 pipe for the collectors, 70 × 35 wood and 50 mm mesh (Ø 2 wire).
+
+## Project status
+
+| Item | Status |
+|---|---|
+| Tunnel v1, 10 buckets | built, in service all through the 2026 season |
+| Limits | frame judged too weak: no bracing along the length, wood standing on the ground |
+| Next | the 2027 system moves to the <Lien href="/projets/tunnel-v2/">tunnel v2</Lien>: 4 rows of 6 buckets, reinforced frame |
+
+<LienCarte title="Tunnel v2" description="The 2027 system version: 24 buckets, 3 aisles, reinforced frame" href="/projets/tunnel-v2/" />
+
+<LinkCard title="Sources on GitHub" description="OpenSCAD model, purchased parts as 3MF and the original STEP assembly" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/models/tunnel-2026" />
+
+## License
+
+**3D model**: Open Community License v1.1 + GAtt (attribution).

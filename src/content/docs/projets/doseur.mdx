@@ -1,0 +1,167 @@
+---
+title: Nutrient doser
+description: Five peristaltic pumps driven by ESPHome inject nutrients to the millilitre, always in the same order, with no pump that can stay on.
+sidebar:
+  order: 4
+---
+
+import { Aside, Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import Vue3D from '../../../components/Vue3D.astro';
+import Schema from '../../../components/Schema.astro';
+import service from '../../../assets/photos/doseur-en-service.jpg';
+import interieur from '../../../assets/photos/doseur-interieur.jpg';
+
+<Badge text="In use" variant="success" /> <Badge text="Version v1" variant="tip" /> <Badge text="Box v2 in progress" variant="caution" />
+
+## What it is for
+
+A nutrient solution is made **to the millilitre** and **in a strict order**. By hand, with one
+syringe per jug, it takes time and that is where mistakes happen. The doser does it: Home Assistant
+asks it for a volume per nutrient, it injects it, then moves on to the next one.
+
+<CardGrid>
+	<Image src={service} alt="Doser v1 in use on the shed shelf: one tube per nutrient bottle" />
+	<Image src={interieur} alt="Inside the v1 doser: four peristaltic pumps, an ESP32 and MOSFET modules on stripboard" />
+</CardGrid>
+
+## How it works
+
+| Part | Role |
+|---|---|
+| **Peristaltic pumps** 24 V (NKP-DA-S06B) | a roller squeezes a soft tube: the liquid only touches the tube, and the line is closed when stopped, with no check valve |
+| Seeed **XIAO ESP32-C6** | receives Home Assistant's requests over WiFi and times each pump |
+| **Adafruit 6318** board | 8 MOSFET outputs driven over I2C (MCP23017): one per pump, 3 spare |
+| **MINI560 PRO** | steps the pumps' 24 V down to 5 V for the XIAO |
+
+**A volume becomes a duration**: `duration = volume ÷ flow rate`. Each pump's flow rate is
+**measured**, not taken from the datasheet (see [Calibration](#calibration)).
+
+**One dose at a time, in order.** Home Assistant runs the nutrients one by one and waits for each
+dose to finish, with 30 s of circulation in between, so the previous one is diluted before the next
+one arrives.
+
+<Aside type="danger" title="The dosing order is not negotiable">
+**Micro → Calcium → Grow → Bloom → pH Down.** Mixed as concentrates, some components
+precipitate — calcium with the phosphates and sulfates of Bloom, above all. The pumps are placed
+and engraved in this order on the box, left to right. Details in [the system](/concepts/systeme/).
+</Aside>
+
+## A pump cannot stay on
+
+This is the firmware's design rule. A forgotten pump empties a jug of concentrate into the
+solution.
+
+- **No pump switch is visible from Home Assistant.** You can only ask for a **dose** (a volume) or
+  a **priming** run (a bounded duration); each one carries its own stop, inside the board itself.
+- **A reboot turns everything off**: all outputs start off.
+- The **"Stop all"** button first stops the running doses, *then* turns the outputs off. The
+  reverse order would let a dose restart its pump.
+- If the board is offline, dosing stops cleanly and writes it to the log.
+
+<Aside type="caution">
+A **shorted output** (blown MOSFET) runs its pump endlessly: no firmware can help. Only cutting the
+24 V stops it.
+</Aside>
+
+## Box v2
+
+v1 runs on an ESP32 DevKit and four MOSFET modules, on stripboard. v2 moves to **five pumps** (the
+calcium of the 2027 plan) in a printed box designed around them.
+
+Turn the box, tick "Exploded" to lift the lid; a height **section** shows the board and the motors.
+
+<Vue3D
+	lang="en"
+	dossier="doseur"
+	hauteur="30rem"
+	pieces={[
+		{ fichier: 'corps.3mf', nom: 'Body', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'couvercle.3mf', nom: 'Lid', matiere: 'asa-signal-white', aretes: true, eclate: 50 },
+		{ fichier: 'verrou.3mf', nom: 'XIAO retainer', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'pompes.3mf', nom: 'NKP-DA-S06B pumps', couleur: '#3a3d42' },
+		{ fichier: 'carte.3mf', nom: 'Adafruit 6318', couleur: '#1c1f24' },
+		{ fichier: 'xiao.3mf', nom: 'XIAO ESP32-C6', couleur: '#2f55c8' },
+		{ fichier: 'mini.3mf', nom: 'MINI560 PRO', couleur: '#3a6fb0' },
+		{ fichier: 'jack.3mf', nom: '24 V jack', couleur: '#2f3338' },
+		{ fichier: 'aimants.3mf', nom: 'Magnets', couleur: '#c4c9d0', metal: true },
+	]}
+/>
+
+**Design points that matter**
+
+- **90 × 70 × 296 mm**, five pumps in a row on the front, tubes pointing down, names engraved
+  above each one.
+- **No screws inside for the electronics**: the 6318 board sits on four ribbed pins, the MINI560 in
+  a clip-in cradle, the XIAO under the retainer of the [scales](/projets/balances/). These
+  fixings were validated on printed **test pieces**: the 6318 holes measure 2.55 mm, not 2.5 as its
+  3D model says.
+- **Clip-on lid** and **four magnets** inserted from outside under the bottom, like the
+  [measuring box](/projets/boite-mesure/).
+- **USB-C socket and 24 V jack at the back**, at the same height.
+
+| Print | Setting |
+|---|---|
+| Material | ASA |
+| Printer | **296 mm long**: needs a bed of at least 300 mm, or the diagonal of a 250 mm bed (Prusa CORE One L) |
+| Supports | none |
+
+## Wiring
+
+<Schema fichier="doseur-cablage" lang="en" alt="Wiring diagram of box v2: 24 V jack, MINI560 PRO and diode to the XIAO, 6318 board over I2C, five pumps on channels 0 to 4" />
+
+The diagram is in French; part names and pin labels are the same in English.
+
+| Part | Quantity |
+|---|---|
+| NKP-DA-S06B peristaltic pump, 24 V, 0.15 A | 5 |
+| Adafruit 6318 board (MCP23017 + 8 MOSFETs) | 1 |
+| Seeed XIAO ESP32-C6 | 1 |
+| MINI560 **PRO** converter 24 V → 5 V | 1 |
+| SS34 Schottky diode | 1 |
+| DC-022B jack 5.5 × 2.1 mm | 1 |
+| 24 V, 2 A power supply | 1 |
+| 19 × 9 × 4.6 mm neodymium magnets, or 2 Ø 4.5 countersunk screws | 4 |
+
+<Aside type="caution" title="Before wiring">
+- The 6318 accepts **24 V at most**. A "24 V" supply often gives 24.5 V with no load: **measure it**.
+- **MINI560 PRO** only: the plain model takes 20 V at most on its input.
+- The **SS34 diode** keeps USB and 24 V from powering the XIAO at the same time.
+- **Pump polarity**: reversed, a pump pushes back into its jug instead of dosing. On first
+  assembly, prime pump by pump: right pump, right direction.
+- Before connecting the first pump: 24 V on, XIAO unplugged, **no pump may run**. Otherwise a pump
+  can start on its own when the XIAO reboots.
+- No fuse on the 24 V input: in a short circuit, only the supply's own protection cuts.
+</Aside>
+
+## Calibration
+
+The factory flow rate is only a starting point. For each pump:
+
+1. Put the outlet tube in a measuring container.
+2. Start **priming** for a known duration (up to 15 min: the bigger the volume, the more accurate
+   the reading).
+3. Flow rate = volume read ÷ duration in minutes, entered in Home Assistant.
+
+Measured on v1: **42 to 45 mL/min** depending on the pump, while the starting value was 40. Doses
+were therefore 5 to 12 % too strong. **Redo it after every tube change**: silicone settles and the
+flow rate drifts.
+
+<CardGrid>
+	<LinkCard title="Nutrient jug scales" description="Each jug weighs what is left: you see what really went out" href="/projets/balances/" />
+	<LinkCard title="Source code on GitHub" description="3D models (SolidCraft, 3MF); ESPHome firmware in firmware/" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/models/nutrient-doser" />
+</CardGrid>
+
+## Project status
+
+| Item | Status |
+|---|---|
+| v1: ESP32 DevKit, 4 pumps, stripboard | in use since August 2026, calibrated |
+| Box v2: 5 pumps, XIAO, 6318 | designed, fixings validated on test pieces, **not printed yet** |
+| Firmware v2 (XIAO, MCP23017, Calcium pump) | **to be written** |
+| Automatic dosing after a water top-up | deliberately manual until EC is measured continuously |
+
+## Licenses
+
+- **3D model**: Open Community License v1.1 + GAtt (attribution).
+- **Firmware**: MIT.

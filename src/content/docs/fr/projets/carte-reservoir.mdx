@@ -1,0 +1,157 @@
+---
+title: Carte réservoir
+description: Une carte sur mesure par fût — hauteur d'eau par la pression au fond, niveaux de sécurité, température, pompe et vanne pilotées, écran e-paper.
+sidebar:
+  order: 8
+---
+
+import { Aside, Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import Vue3D from '../../../../components/Vue3D.astro';
+import Schema from '../../../../components/Schema.astro';
+import iso from '../../../../assets/carte-reservoir/carte-iso.png';
+import dessus from '../../../../assets/carte-reservoir/carte-dessus.png';
+
+<Badge text="En cours" variant="caution" /> <Badge text="Routée, pas encore commandée" variant="tip" />
+
+## À quoi ça sert
+
+Chaque fût du [système](/fr/concepts/systeme/) a sa carte électronique. Elle mesure la **hauteur d'eau**, surveille
+deux **niveaux de sécurité** (bas et haut), lit la **température**, pilote la **pompe** et la
+**vanne** du fût, et affiche l'essentiel sur un petit **écran e-paper**. Tout passe par Home
+Assistant en WiFi, sous ESPHome.
+
+<Image src={iso} alt="Rendu 3D de la carte réservoir : circuit vert de 90 × 50 mm, module ESP32-C6 au bord arrière avec son antenne qui dépasse, sept prises blanches au bord avant, USB-C à droite" />
+
+Une carte sur mesure : un seul circuit, **fabriqué et assemblé par JLCPCB**, à la
+place d'un assemblage de modules et de fils soudés à la main.
+
+## Ce qu'elle mesure
+
+| Mesure | Capteur |
+|---|---|
+| **Hauteur d'eau** | sonde de pression immergée **4-20 mA**, 0 à 1 m, posée au fond du fût |
+| **Niveau bas** et **niveau haut** | deux détecteurs capacitifs **XKC-Y25-V**, collés sur la paroi, sans contact avec l'eau |
+| **Température** | sonde **DS18B20** en tube inox |
+| Tension d'alimentation | le 24 V, par un pont diviseur |
+| Courant de la pompe et de la vanne | par les interrupteurs qui les commandent |
+
+**La hauteur par la pression** : au fond, chaque centimètre d'eau ajoute 1 hPa. La sonde mesure
+cette pression par rapport à l'air, grâce à un **tube d'air** dans son câble.
+
+<Aside type="caution">
+Le bout du **tube d'air** doit rester **ouvert et au sec**, jamais pincé sous une vis de bornier.
+Bouché, une variation de la météo de 1 hPa se lit comme 1 cm d'eau en plus ou en moins.
+</Aside>
+
+## La sécurité d'abord
+
+- **Sécurité positive des détecteurs** : à l'état normal, les deux entrées sont basses. Un
+  détecteur débranché ou un câble coupé donne une **alarme**, impossible à confondre avec « tout va
+  bien ».
+- **Sonde hors plage** (sous 3,6 mA ou au-dessus de 21 mA) : la hauteur devient **inconnue**,
+  jamais « 0 cm ».
+- **Verrou de l'appoint** : niveau haut en alarme ou inconnu, la vanne d'appoint se ferme, toute
+  ouverture est refusée, et elle **ne se rouvre jamais seule**.
+- **Sorties pompe et vanne** par deux interrupteurs intelligents **BTT6050** côté +24 V : courant
+  mesuré, limitation et coupure en cas de surchauffe intégrées.
+- **Aucun fusible** sur la carte : elle s'alimente sur un bloc 24 V dédié, de 5 A au plus, protégé
+  contre les courts-circuits. Une carte en panne se remplace entière.
+
+## La carte
+
+<Image src={dessus} alt="Carte vue de dessus : de gauche à droite au bord avant, prises 24 V, VALVE (vanne), PUMP (pompe), PROBE (sonde), HIGH (haut), LOW (bas), TEMP ; boutons RESET et BOOT, prise de l'écran, USB-C" />
+
+| Bloc | Pièces |
+|---|---|
+| Microcontrôleur | **ESP32-C6-MINI-1**, son antenne dépasse du circuit pour rester loin du cuivre |
+| Alimentation | 24 V → 3,3 V par un régulateur à découpage **LMR16006** ; 12 V par zener pour les détecteurs ; protection contre l'inversion de polarité et les surtensions |
+| Sorties | 2 × **BTT6050-1ERA**, 24 V / 3 A chacune : pompe et vanne |
+| Prises | **JST VH** pour le 24 V, la pompe et la vanne ; **JST XH** au nombre exact de fils pour chaque capteur |
+| Écran | e-paper **WeAct 2.13"**, celui des [balances](/fr/projets/balances/), dans le couvercle |
+| USB-C | pour flasher le firmware, sans le 24 V |
+
+- **90 × 50 mm, 4 couches** (deux plans de masse intérieurs), 97 composants, tous posés par JLC.
+- **Routée à la main**, sans autorouteur. Contrôles électriques et de fabrication à zéro défaut,
+  plusieurs relectures complètes.
+- Environ **125 $ les cinq cartes assemblées**, hors port (relevé de novembre 2026). Les
+  composants viennent du stock de JLC, en privilégiant ceux qui n'ont pas de frais de montage.
+
+| Prise (nom sérigraphié), de gauche à droite | Type |
+|---|---|
+| 24 V · VALVE (vanne) · PUMP (pompe) | JST VH, 2 broches |
+| PROBE (sonde de pression 4-20 mA) | JST XH, 2 broches |
+| HIGH (haut) · LOW (bas), détecteurs de niveau | JST XH, 4 broches |
+| TEMP (sonde de température) | JST XH, 3 broches |
+
+<Aside type="caution" title="Avant de brancher">
+- Les prises **24 V, VALVE et PUMP sont identiques** : bloc 24 V et pompe échangés, la pompe
+  tourne sans arrêt. **Étiquette** chaque câble et chaque prise.
+- Une fiche XH étroite **entre de travers** dans une prise plus large : la sonde de température
+  (3 broches) poussée dans une prise de détecteur (4 broches) prend le 12 V sur sa ligne de données.
+- **Brancher le 24 V bloc éteint** : branché sous tension, le rail monte un instant jusqu'à 48 V.
+</Aside>
+
+## La boîte
+
+Tourne la boîte, coche « Éclaté » pour lever le couvercle et son écran ; la **coupe** montre la
+carte sur ses pieds.
+
+<Vue3D
+	dossier="carte-reservoir"
+	hauteur="30rem"
+	pieces={[
+		{ fichier: 'corps.3mf', nom: 'Corps', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'couvercle.3mf', nom: 'Couvercle', matiere: 'asa-signal-white', aretes: true, eclate: 40 },
+		{ fichier: 'ecran.3mf', nom: 'Écran e-paper', couleur: '#2b2b2b', eclate: 40 },
+		{ fichier: 'carte_circuit.3mf', nom: 'Circuit', couleur: '#2a4a35', ouvert: true },
+		{ fichier: 'carte_serigraphie.3mf', nom: 'Sérigraphie', couleur: '#f2f2f2', ouvert: true },
+		{ fichier: 'carte_pastilles.3mf', nom: 'Pastilles', couleur: '#c9a647', metal: true, ouvert: true },
+		{ fichier: 'carte_composants.3mf', nom: 'Composants', couleur: '#26282b', ouvert: true },
+		{ fichier: 'blocs.3mf', nom: 'Bobine et MOSFET', couleur: '#26282b' },
+		{ fichier: 'carte_metal.3mf', nom: 'Pattes et blindage', couleur: '#a7adb3', metal: true, ouvert: true },
+		{ fichier: 'carte_connecteurs.3mf', nom: 'Prises JST', couleur: '#ece9df', ouvert: true },
+		{ fichier: 'aimants.3mf', nom: 'Aimants', couleur: '#c4c9d0', metal: true },
+	]}
+/>
+
+- **95,7 × 61,1 × 27,5 mm**, parois de 1,5 mm. Les prises affleurent dans la face avant, leur nom
+  gravé dessous, en anglais comme la sérigraphie.
+- Carte **vissée sur trois pieds** (vis autotaraudeuses M2,6 × 6), écran dans le couvercle, trois
+  aimants au fond.
+- **Pose en diagonale** : les prises dépassent du circuit et entrent dans la paroi. Poser la carte
+  sur ses pieds un peu à gauche et en arrière, puis la pousser en diagonale, à droite et en avant :
+  les chanfreins des découpes la guident.
+
+| Impression | Réglage |
+|---|---|
+| Matière | ASA |
+| Supports | au-dessus des découpes des prises |
+
+## Schéma
+
+<Schema fichier="carte-reservoir-schema" pdf="carte-reservoir-schema" alt="Schéma KiCad de la carte réservoir : alimentation 24 V, USB-C, ESP32-C6, mesures, sonde 4-20 mA, détecteurs, sonde de température, écran, sorties vanne et pompe" />
+
+Schéma et circuit sous **KiCad 9**, générés par des scripts Python : on modifie le script, jamais le
+dessin à la main, et un contrôle vérifie qu'aucune connexion n'a changé.
+
+## État du projet
+
+| Élément | État |
+|---|---|
+| Schéma, circuit, fichiers de fabrication JLC | **prêts**, contrôlés et relus |
+| Mesures au banc avant la commande | **à faire** : courant des détecteurs sous 12 V, pointe de démarrage de la pompe |
+| Commande JLC | **pas encore** |
+| Boîte | dessinée et contrôlée, **pas encore imprimée** |
+| Firmware | **à écrire** ; le brochage est validé par une compilation ESPHome |
+
+<CardGrid>
+	<LinkCard title="Le système" description="Les quatre fûts et ce que chaque carte y surveille" href="/fr/concepts/systeme/" />
+	<LinkCard title="Code source et fichiers KiCad" description="Projet KiCad 9, fichiers de fabrication JLCPCB et scripts ; boîte dans models/reservoir-board-box" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/kicad/reservoir-board" />
+</CardGrid>
+
+## Licences
+
+- **Schéma et circuit** : CERN-OHL-S v2.
+- **Boîte** : Open Community License v1.1 + GAtt (attribution).
+- **Firmware** : MIT.

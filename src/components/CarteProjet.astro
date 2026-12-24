@@ -1,0 +1,34 @@
+---
+/**
+ * Carte d'un projet sur l'accueil : pt-card du design system (image 16:9, titre, résumé, étiquette d'état).
+ * Étiquette (pt-tag) : ton ok = leaf, info = water, prepa = copper, archive = gris ; texte en capitales saisi dans le contenu.
+ * Absente du site public si la page visée n'y est pas encore (enLigne).
+ */
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { enLigne } from '../data/publication';
+interface Props { titre: string; href?: string; etat: string; ton?: 'ok' | 'info' | 'prepa' | 'archive'; image?: ImageMetadata; alt?: string }
+const { titre, href, etat, ton = 'info', image, alt = '' } = Astro.props;
+---
+
+{enLigne(href) && (
+	<article class="pt-card carte not-content">
+		{image && <Image class="pt-card__media" src={image} alt={alt} width={640} />}
+		<div class="pt-card__corps">
+			<span class:list={['pt-tag', { 'pt-tag--eau': ton === 'info', 'pt-tag--montage': ton === 'prepa', 'pt-tag--archive': ton === 'archive' }]}>{etat}</span>
+			<h3 class="pt-card__titre">{href ? <a href={href}>{titre}</a> : titre}</h3>
+			<p class="pt-card__resume"><slot /></p>
+		</div>
+	</article>
+)}
+
+<style>
+	.carte { position: relative; }
+	.pt-tag { align-self: flex-start; }
+	/* Toute la carte est cliquable, le lien reste sur le titre */
+	.pt-card__titre a::after { content: ''; position: absolute; inset: 0; }
+	.carte:has(a:hover) { border-color: var(--line-strong); }
+	.carte:has(a:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+	.pt-card__titre a:focus-visible { outline: none; }
+	@media (prefers-reduced-motion: no-preference) { .carte { transition: border-color 120ms ease; } }
+</style>

@@ -1,0 +1,39 @@
+/* Precise Tinkerer — jetons du design system (polices fournies par Fontsource) */
+:root, [data-theme="dark"] {
+  --surface: #132620;
+  --surface-raised: #1c3129;
+  --panel: #0c1a15;
+  --line: #2b4238;
+  --line-strong: #6a8576;
+  --ink: #f4ebe1;
+  --ink-muted: #a3b0a8;
+  --leaf: #7bc47d;
+  --leaf-soft: #1f3a2a;
+  --on-leaf: #132620;
+  --copper: #e1a458;
+  --copper-soft: #3a2c17;
+  --on-copper: #132620;
+  --water: #9ec5f0;
+  --water-soft: #1d3344;
+  --alert: #ef9a9a;
+  --alert-soft: #3a2222;
+  --focus: var(--water);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-4: 16px;
+  --space-8: 32px;
+  --radius-sm: 2px;
+  --radius-md: 6px;
+  --radius-full: 999px;
+  --font-sans: "IBM Plex Sans Variable", "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+.display { font-family: var(--font-sans); font-size: 56px; line-height: 60px; font-weight: 600; letter-spacing: -0.02em; }
+.h1 { font-family: var(--font-sans); font-size: 36px; line-height: 44px; font-weight: 600; letter-spacing: -0.01em; }
+.h2 { font-family: var(--font-sans); font-size: 24px; line-height: 32px; font-weight: 600; }
+.body { font-family: var(--font-sans); font-size: 17px; line-height: 28px; font-weight: 400; }
+.small { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 400; }
+.data { font-family: var(--font-mono); font-size: 15px; line-height: 22px; font-weight: 400; }
+.label { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.08em; }

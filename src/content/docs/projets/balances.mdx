@@ -1,0 +1,252 @@
+---
+title: Nutrient jug scales
+description: A WiFi scale with a display under each 5 L nutrient jug — what's left, in litres, on the screen and in Home Assistant.
+sidebar:
+  order: 1
+---
+
+import { Aside, Badge, LinkCard, CardGrid, Steps } from '@astrojs/starlight/components';
+import Vue3D from '../../../components/Vue3D.astro';
+import Schema from '../../../components/Schema.astro';
+import { Image } from 'astro:assets';
+import photo from '../../../assets/photos/balance-ecran.jpg';
+import ensemble from '../../../assets/balances/ensemble.png';
+import interieur from '../../../assets/balances/interieur.png';
+import ecran from '../../../assets/balances/ecran.png';
+
+<Badge text="In use" variant="success" /> <Badge text="Version E1" variant="tip" />
+
+## What it's for
+
+The dosing station draws from **five 5 L jugs**: Micro, Grow, Bloom, Calcium and pH Down.
+Each jug sits on its own scale. It shows **how much is left** on its display and sends it to
+Home Assistant, in grams and litres. You know when to buy more, how much you use, and whether
+the pump really dosed what it thinks it dosed.
+
+<Image src={photo} alt="Display scale printed in white ASA, the screen shows MICRO 2.04 L" />
+
+<Image src={ensemble} alt="Assembled display scale in white ASA: base, rimmed platform and front e-paper screen" />
+
+## How it works
+
+A **load cell** bends by a few microns under the weight. A **24-bit converter** measures that
+bend, and a **WiFi microcontroller** turns it into grams, then litres. It shows the result on
+the display and sends it to Home Assistant.
+
+| Part | Role |
+|---|---|
+| TAL220 10 kg load cell | bends under the jug (Z mounting: one end screwed to the base, the other under the tray) |
+| Adafruit NAU7802 ADC | measures the bend, measured noise **±0.12 g** |
+| Seeed XIAO ESP32-C6 | computes mass and volume, displays and sends them over WiFi |
+| 2.13" e-paper display | volume left, gauge, mass; keeps its image without power |
+| USB-C cable | the only link to the outside |
+
+**One scale = one complete board.** No multiplexer, no cable between scales: each one lives on
+its own and is replaced on its own.
+
+| Calculation | Formula |
+|---|---|
+| Mass | (raw reading − zero) ÷ counts per gram |
+| Volume | (mass − jug tare) ÷ liquid density |
+
+<Aside type="caution" title="Temperature drifts the zero">
+About **±10 g per 10 °C**. Over a dose of a few minutes the reading is accurate to the gram.
+From one day to the next, outdoors, it drifts by tens of grams: track
+consumption **dose by dose**, not day by day. The TAL220 is rated **−10 to +40 °C**: keep the
+jugs in the shade.
+</Aside>
+
+## Printed parts
+
+Rotate the scale with a finger or the mouse, pinch or scroll to zoom, tick "Exploded" to see
+inside.
+
+<Vue3D
+	lang="en"
+	dossier="balance-ecran"
+	pieces={[
+		{ fichier: 'socle.3mf', nom: 'Base', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'capot.3mf', nom: 'Lid', matiere: 'asa-signal-white', aretes: true, eclate: 45 },
+		{ fichier: 'plateau.3mf', nom: 'Tray', matiere: 'asa-signal-white', aretes: true, eclate: 90 },
+		{ fichier: 'cale.3mf', nom: 'Spacer', matiere: 'asa-signal-white', aretes: true, eclate: 90 },
+		{ fichier: 'verrou.3mf', nom: 'XIAO retainer', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'ecran.3mf', nom: 'E-paper display', couleur: '#30343a' },
+		{ fichier: 'cellule.3mf', nom: 'Load cell', couleur: '#aeb4bb', metal: true },
+		{ fichier: 'vis.3mf', nom: 'Screws', couleur: '#aeb4bb', metal: true },
+		{ fichier: 'nau.3mf', nom: 'NAU7802', couleur: '#2f7a4a' },
+		{ fichier: 'xiao.3mf', nom: 'XIAO', couleur: '#2f55c8' },
+		{ fichier: 'aimants.3mf', nom: 'Magnets', couleur: '#c4c9d0', metal: true },
+	]}
+/>
+
+<LinkCard title="Download on Printables" description="Print-ready 3MF files, STEP, test pieces" href="https://www.printables.com/model/1883493-smart-scale-with-e-paper-display-for-5-l-jugs-tal2" />
+
+**The design points that matter**
+
+- **One single shape**, 201 × 102 × 32 mm: the sloped front at 40° carries the display, the lid
+  sits flush, no visible seam.
+- **No screws or glue for the boards**: the display slides between two cheeks and the lid locks
+  it in; the NAU7802 sits on four pins; the XIAO is held by a printed **retainer** pressing on
+  its shield, so the USB cable can't lever the board out.
+- **Magnets** in the sides: the scales stick to a steel shelf, side by side. Or four screws
+  through the floor.
+
+<Image src={ecran} alt="Sloped front of the scale with the e-paper display" />
+
+| Printing | Setting |
+|---|---|
+| Material | **ASA** (outdoors, sun and cold); PETG indoors. **No PLA**: it creeps under 6 kg and the zero drifts |
+| Layers | 0.2 mm, 4 perimeters, 40 % gyroid infill |
+| Spacer | **100 %** infill: it carries the whole load |
+| Supports | none |
+
+<Aside type="tip">Print the **test pieces** first (display, XIAO, NAU7802, load-cell rail,
+magnet; a few minutes each): they check the fits on *your* printer before you print the base.</Aside>
+
+## Electronics
+
+<Image src={interieur} alt="Inside the base: load cell, NAU7802 and XIAO in place" />
+
+| Part | Qty |
+|---|---|
+| TAL220 load cell, 10 kg | 1 |
+| Adafruit NAU7802 (product 4538) | 1 |
+| Seeed XIAO ESP32-C6, no headers | 1 |
+| WeAct Studio 2.13" black/white e-paper, with its 8-wire ribbon | 1 |
+| Qwiic / STEMMA QT cable 15–20 cm, one end cut | 1 |
+| M5×20 (fixed end) and M4×20 (load end) screws | 2 + 2 |
+| Neodymium magnets 19 × 9 × 4.6 mm (optional) | 4 |
+| 5 V USB charger, ≥ 3 A for five scales | — |
+
+<Schema fichier="balance-ecran-cablage" alt="Wiring diagram of the display scale" lang="en" />
+
+The wiring diagram is labelled in French; the table below gives the essentials.
+
+| From | To the XIAO |
+|---|---|
+| Load cell red / black / white / green | NAU7802 **E+ / E− / A− / A+** (not the XIAO) |
+| Qwiic red / black / white / yellow | **3V3 / GND / D4 / D5** |
+| Display VCC / GND | **5V / GND** |
+| Display SCL / SDA | **D8 / D10** |
+| Display CS / D/C / RES / BUSY | **D7 / D9 / D3 / D2** |
+
+<Aside>For the Qwiic cable, go by the **position** in the connector (GND, V+, SDA, SCL), not by
+colour: some cables have no blue wire. The display "SDA" is SPI data, not I²C. If the load cell's
+white and green are swapped, the slope comes out negative — calibration absorbs it, no rewiring.</Aside>
+
+## Assembly
+
+<Steps>
+
+1. TAL220 on the fixed block, pressed against the rail, cable towards the back: 2 × M5×20 from
+   below.
+2. Push the NAU7802 onto its four pins and wire the terminal block (red E+, black E−, green A+,
+   white A−).
+3. Solder the Qwiic cable **and** the display ribbon to the XIAO. Tilt the board to engage its
+   USB-C socket in the hole of the rear wall, then lay the other end in the U-shaped stop.
+4. Push the retainer across the XIAO until both teeth click. To remove it, spread its legs.
+5. Run the Qwiic cable and the ribbon **under** the load cell, through the notch of the rib, flat
+   on the floor. **No cable may touch the load cell.**
+6. Plug the ribbon into the back of the display module. Engage the module from the top between
+   the two cheeks and slide it down to the stop, panel towards the window.
+7. Check the gap between load cell and base, then snap the lid on.
+8. Press the magnets into their slots until they click (permanent).
+9. 8 mm spacer through the lid opening, tray on top: 2 × M4×20.
+
+</Steps>
+
+To reopen the lid, remove the tray first (2 M4 screws).
+
+## Firmware
+
+**ESPHome** firmware, the same for all five scales. Each scale only has a small file: its name,
+the name shown on the display, the density of its liquid.
+
+| File, in [firmware/](https://github.com/PreciseTinkerer/hydroponie/tree/main/firmware) | Content |
+|---|---|
+| `common/scale-common.yaml` | the shared firmware: load cell, calibration, WiFi, safety outputs |
+| `common/scale-display.yaml` | the display, left out for the version without a display |
+| `scale-micro.yaml`, `scale-grow.yaml`… | one per scale: name, display name, density, antenna, API key |
+| `secrets.yaml.example` | copy it to `secrets.yaml` and fill in `wifi_ssid`, `wifi_password` and one API key per scale |
+
+Compile and flash with ESPHome, the first time over USB-C, then over WiFi.
+
+<Aside type="caution" title="Antenna">
+`antenne: ALWAYS_OFF` uses the XIAO's internal ceramic antenna. Set `ALWAYS_ON` **only with a u.FL
+antenna plugged in**, never without. If the signal is poor (the XIAO sits under a plastic lid, a
+few mm above a steel shelf), stick a self-adhesive u.FL antenna inside the lid.
+</Aside>
+
+**Calibration from Home Assistant, no reflash**: zero, slope, tare and density are settings kept
+in memory, written by three buttons.
+
+<Steps>
+
+1. **Faire le zéro** (zero) — empty tray, suction tube in place.
+2. Type a **reference mass** (a water jug weighed on a kitchen scale, 3 to 5 kg), **press Enter**,
+   then press **Étalonner** (calibrate) with that mass on the tray.
+3. **Tarer bidon vide** (empty jug tare) — empty jug on the tray (optional).
+4. Enter the liquid **density** in g/L.
+
+</Steps>
+
+Wait about 15 s for the reading to settle before each button. Entity names are in French.
+
+**Outputs that don't lie**
+
+| Situation | Home Assistant | Display |
+|---|---|---|
+| Scale not calibrated yet | mass **unknown** | *Non étalonnée* |
+| Jug removed | volume **unknown**, never "0 L" | *Bidon retiré* |
+| Converter frozen | everything **unknown** after 60 s, reboots itself after 2 min | *Capteur muet* |
+
+<Aside type="caution">After a firmware update over WiFi, keep the scale powered for
+**2 minutes**, or it rolls back to the previous version.</Aside>
+
+<CardGrid>
+	<LinkCard title="3D models on GitHub" description="SolidCraft sources, 3MF and STEP of the display scale" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/models/scale-display" />
+	<LinkCard title="Firmware on GitHub" description="ESPHome: shared files, one file per scale, secrets example" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/firmware" />
+</CardGrid>
+
+## Version without a display (v11)
+
+The first version: the same base, load cell and electronics, without the display. The volume is
+read in Home Assistant only.
+
+| Difference | v11, without a display |
+|---|---|
+| Shape | rectangular base, lid snapped on all around; jug outline 190 × 130 mm |
+| USB-C | flush with the outer wall, on the left side |
+| Tray | with a **ribbed TPU mat**: the jug doesn't slide, the raised rim keeps it centred |
+| Screwing down | four countersunk Ø 4.5 mm holes in the floor, 100 × 70 mm spacing |
+| Firmware | the per-scale file without the `common/scale-display.yaml` package |
+
+| Printing | Setting |
+|---|---|
+| ASA parts | as above: 0.2 mm, 4 perimeters, 40 % gyroid, spacer 100 %, no supports; the XIAO retainer **on its side**, as exported |
+| TPU mat | TPU 95A, 3 perimeters, 3 top/bottom layers, 20 % gyroid, slow; skin on the bed, ribs up. It goes into the tray **ribs down** |
+| Test pieces | load-cell rail, XIAO mount, NAU7802 clips, magnet slot |
+
+Assembly as above, without steps 3 (ribbon) and 6 (display); the USB-C goes into the side hole.
+
+<CardGrid>
+	<LinkCard title="v11 on Printables" description="Print-ready files of the scale without a display" href="https://www.printables.com/model/1870719-smart-scale-for-5-l-jugs-tal220-nau7802-xiao-esp32" />
+	<LinkCard title="v11 sources on GitHub" description="SolidCraft sources, 3MF and STEP" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/models/scales" />
+</CardGrid>
+
+## Project status
+
+| Item | Status |
+|---|---|
+| Display scale | printed, in service under the Micro jug |
+| Firmware with display | on all five scales |
+| Calibration | first prototype: 2,985 g placed, 2,985.5 g read; all five to calibrate in place |
+
+**Ideas**: compare what the pump thinks it dosed with what actually left the jug, "jug almost
+empty" alert, battery version.
+
+## Licences
+
+- **3D model**: Open Community License v1.1 + GAtt (attribution) — print, modify and use for
+  yourself, yes; selling prints or kits, ask first.
+- **Firmware**: MIT.

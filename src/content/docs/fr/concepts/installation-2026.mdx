@@ -1,0 +1,73 @@
+---
+title: L'installation 2026
+description: Ce qui a vraiment tourné pendant la saison 2026 — deux circuits, trois tours, dix Dutch buckets — et ce que cette saison a appris.
+sidebar:
+  order: 2
+---
+
+import { Aside, Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import futs from '../../../../assets/photos/futs-abri.jpg';
+import bucket from '../../../../assets/photos/dutch-bucket.jpg';
+import salades from '../../../../assets/photos/tour-laitues-rouges.jpg';
+import potimarron from '../../../../assets/photos/potimarron.jpg';
+import doseur from '../../../../assets/photos/doseur-abri-2026.jpg';
+
+<Badge text="Plus d'actualité" variant="default" /> <Badge text="Saison 2026" variant="tip" />
+
+Avant le système à quatre circuits de 2027, il y a eu une saison **réelle**, en plein air : deux
+circuits, des pièces imprimées en 3D, Home Assistant pour surveiller. C'est de là que viennent
+les pièces publiées sur ce site, et les leçons qui ont dessiné la suite.
+
+## Deux circuits
+
+| Circuit | Cultures | Support | Réservoir |
+|---|---|---|---|
+| **A** — feuillage | salades, aromates | 3 [tours autonomes](/fr/projets/tour-autonome/) de 7 pots | fût de 120 L |
+| **C** — légumes fruits | tomates, courges | 10 *Dutch buckets* au goutte-à-goutte | fût de 220 L (environ 180 L utiles) |
+
+Chaque circuit est fermé : l'eau qui n'est pas bue retourne dans son fût.
+
+<CardGrid>
+	<Image src={futs} alt="Les deux fûts bleus de 2026 dans l'abri de jardin, nutriments sur l'étagère au-dessus" />
+	<Image src={bucket} alt="Un Dutch bucket du circuit C sur son tuyau d'évacuation, goutteur branché" />
+</CardGrid>
+
+## Ce qui était mesuré
+
+| Mesure | Comment | Fiche |
+|---|---|---|
+| Hauteur d'eau et température des deux fûts | capteur ultrasonique étanche et sonde DS18B20, une carte ESP32 | — |
+| pH, EC, température de la solution | sondes Atlas Scientific dans une boîte étanche | [Boîte de mesure](/fr/projets/boite-mesure/), [support des sondes](/fr/projets/support-sondes/) |
+| Ce qu'il reste dans chaque bidon de nutriment | une balance WiFi à écran sous chaque bidon | [Balances](/fr/projets/balances/) |
+
+Les nutriments (Micro, Grow, Bloom, pH Down) étaient injectés par des pompes péristaltiques
+pilotées par Home Assistant, toujours dans le même ordre : **Micro → Grow → Bloom**, puis le pH.
+Les appoints d'eau du réseau passaient par une électrovanne.
+
+<Image src={doseur} width={480} class="photo-portrait" alt="L'abri du fût C : sur l'étagère du haut, le boîtier du doseur et ses quatre têtes de pompe péristaltique ; en dessous, les bidons de nutriments et la rampe d'injection noire, au-dessus du fût bleu" />
+
+## Ce que 2026 a appris
+
+<CardGrid>
+	<Image src={salades} alt="Laitues rouges dans les pots d'une tour, saison 2026" />
+	<Image src={potimarron} alt="Potimarron mûr sur le palissage, saison 2026" />
+</CardGrid>
+
+- **Une solution par famille de plantes.** Tomates et courges partageaient la même eau : courges
+  parfaites, tomates ratées (la chaleur y est pour beaucoup, mais pas seulement). D'où les quatre
+  circuits de 2027.
+- **Un appoint doit être borné.** Une nuit de tempête, des bacs se sont renversés : le fût se
+  vidait, la vanne le remplissait, neuf fois de suite, **630 L** dans le sol. Depuis, après deux
+  appoints en 12 heures, le troisième est refusé et il faut réarmer à la main.
+- **Peser plutôt qu'estimer.** Sans balance, on découvre un bidon vide au moment de doser.
+- **Une seule chaîne de sondes suffit**, à condition de pouvoir la faire passer d'un fût à l'autre
+  sans mélanger les eaux : c'est le rôle de la boucle de mesure de 2027.
+
+<LinkCard title="Le système 2027" description="Quatre circuits, une boucle de mesure commune, un dosage dans la colonne de mesure" href="/fr/concepts/systeme/" />
+
+<Aside type="caution" title="Eau et électricité">
+Une installation hydroponique mélange de l'eau, des pompes et du 230 V. Tout ce qui est branché
+au secteur reste hors de portée des éclaboussures, sur une prise protégée par un disjoncteur
+différentiel.
+</Aside>

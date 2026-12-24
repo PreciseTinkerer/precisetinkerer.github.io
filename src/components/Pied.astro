@@ -1,0 +1,41 @@
+---
+/** Pied de page : celui de Starlight (pagination), puis le pt-footer du design system. */
+import Default from '@astrojs/starlight/components/Footer.astro';
+const en = Astro.locals.starlightRoute.locale !== 'fr';
+const base = en ? '' : '/fr';
+const t = en
+	? { devise: 'Home-made hydroponics, measured.', site: 'Site', ouvert: 'Open', systeme: 'The system', annee: 'The 2026 setup', apropos: 'About', droits: '3D models under OCL v1.1 + GAtt v1, code under MIT, text and photos under CC BY-SA 4.0' }
+	: { devise: "L'hydroponie faite maison, mesurée.", site: 'Site', ouvert: 'Ouvert', systeme: 'Le système', annee: "L'installation 2026", apropos: 'À propos', droits: 'Modèles 3D sous OCL v1.1 + GAtt v1, code sous MIT, textes et photos sous CC BY-SA 4.0' };
+---
+
+<Default />
+<div class="pt-footer pied not-content">
+	<div class="pt-footer__inner">
+		<div>
+			<strong class="nom">Precise Tinkerer</strong>
+			<p class="pt-footer__devise">{t.devise}</p>
+		</div>
+		<div>
+			<p class="pt-footer__titre">{t.site}</p>
+			<ul>
+				<li><a href={`${base}/concepts/systeme/`}>{t.systeme}</a></li>
+				<li><a href={`${base}/concepts/installation-2026/`}>{t.annee}</a></li>
+				<li><a href={`${base}/a-propos/`}>{t.apropos}</a></li>
+			</ul>
+		</div>
+		<div>
+			<p class="pt-footer__titre">{t.ouvert}</p>
+			<ul>
+				<li><a href="https://github.com/PreciseTinkerer/hydroponie">GitHub</a></li>
+				<li><a href="https://www.printables.com/@PreciseTinkerer_4917/models">Printables</a></li>
+			</ul>
+		</div>
+	</div>
+	<div class="pt-footer__bas">© 2026 Precise Tinkerer. {t.droits}</div>
+</div>
+
+<style>
+	.pied { margin-top: var(--space-8); border: 1px solid var(--line); border-radius: var(--radius-md); }
+	.pied :global(.pt-footer__inner), .pied :global(.pt-footer__bas) { max-width: none; }
+	.nom { color: var(--ink); font-weight: 600; }
+</style>

@@ -1,0 +1,370 @@
+---
+/**
+ * Calendrier des cultures 2027 : une ligne par emplacement (groupe de trous, seaux ou tubes), les cultures qui s'y
+ * suivent bout à bout. Chaque culture a sa ligne de vie : point de semis et trait fin tant qu'elle est à l'intérieur
+ * (voie du haut), puis barre en place et barre de récolte. Période en eau du circuit sur fond plus clair.
+ * Onglets par circuit ; trait « aujourd'hui » posé par le script quand la date tombe dans la saison.
+ * Prop agenda : ajoute la vue agenda (mois par mois : semer, mettre dehors, récolter, circuits).
+ * Couleurs (skill dataviz, 19/12/2026) : en place #3f6f50 → récolte leaf, rampe d'une teinte, validateur ordinal PASS ;
+ * semis copper, distingué aussi par sa position (voie du haut) et sa forme (point, trait fin).
+ */
+import { GROUPES, RANGS, type Ligne } from '../data/cultures-2027';
+interface Props { lang?: 'fr' | 'en'; agenda?: boolean }
+const { lang = 'fr', agenda = false } = Astro.props;
+const T = {
+	fr: {
+		titre: 'Calendrier 2027, de mars à novembre', semis: 'Semer', interieur: "À l'intérieur", place: 'En place', recolte: 'Récolter', eau: 'Circuit en eau',
+		enEau: 'en eau du', au: 'au', tout: 'Tout', cal: 'Calendrier', ag: 'Agenda', dehors: 'Mettre dehors', circuits: 'Circuits', table: 'Tableau des dates',
+		culture: 'Culture', tour: 'Tour', plants: 'Variété, plants', aucun: 'planton acheté', nonDatee: 'récolte non datée', locale: 'fr-CH', auj: "aujourd'hui",
+		unite: { A: ['trou', 'trous'], B: ['trou', 'trous'], C: ['seau', 'seaux'], R: ['tube', 'tubes'] } as Record<string, [string, string]>,
+		remise: (c: string) => `Remise en eau de ${c}`, vidange: (c: string) => `Vidange de ${c}`,
+		continu: (d: string) => `en continu jusqu'au ${d}`, tube: 'dans le tube', jusque: (d: string) => `jusqu'au ${d}`,
+		note: "Dates des fiches de culture de pleine terre (Zollinger Bio, Jardiner Malin) : en tour ou en seau, tout peut aller plus vite. Le trait fin suit le semis à l'intérieur jusqu'à la mise en place ; un trait épais, un semis en continu. Sans date de récolte, la barre va jusqu'à la vidange du circuit.",
+		phrase: (n: string, t: string, q: string, s: string, p: string, r: string) => `${n}, ${t} (${q}) : ${s}, dehors le ${p}, ${r}.`,
+	},
+	en: {
+		titre: '2027 calendar, March to November', semis: 'Sow', interieur: 'Indoors', place: 'Growing', recolte: 'Harvest', eau: 'Circuit in water',
+		enEau: 'in water from', au: 'to', tout: 'All', cal: 'Calendar', ag: 'Diary', dehors: 'Plant out', circuits: 'Circuits', table: 'Table of dates',
+		culture: 'Crop', tour: 'Tower', plants: 'Variety, plants', aucun: 'bought seedling', nonDatee: 'harvest not dated', locale: 'en-GB', auj: 'today',
+		unite: { A: ['hole', 'holes'], B: ['hole', 'holes'], C: ['bucket', 'buckets'], R: ['tube', 'tubes'] } as Record<string, [string, string]>,
+		remise: (c: string) => `${c} refilled`, vidange: (c: string) => `${c} drained`,
+		continu: (d: string) => `continuously until ${d}`, tube: 'in the tube', jusque: (d: string) => `until ${d}`,
+		note: 'Dates from open-field growing sheets (Zollinger Bio, Jardiner Malin): in a tower or a bucket, everything may go faster. The thin line follows the indoor sowing until planting out; a thick line, continuous sowing. With no harvest date, the bar runs until the circuit is drained.',
+		phrase: (n: string, t: string, q: string, s: string, p: string, r: string) => `${n}, ${t} (${q}): ${s}, outside on ${p}, ${r}.`,
+	},
+}[lang];
+
+const date = (md: string) => new Date(`2027-${md}T12:00:00Z`);
+const jourMois = new Intl.DateTimeFormat(T.locale, { day: 'numeric', month: 'long', timeZone: 'UTC' });
+const moisLong = new Intl.DateTimeFormat(T.locale, { month: 'long', timeZone: 'UTC' });
+const moisCourt = new Intl.DateTimeFormat(T.locale, { month: 'short', timeZone: 'UTC' });
+const premier = (s: string) => (lang === 'fr' ? s.replace(/^1 /, '1er ') : s);
+const f = (md: string) => premier(jourMois.format(date(md)));
+const fenetre = (p: string[]) => (p.length > 1 ? `${lang === 'fr' ? 'du' : 'from'} ${f(p[0])} ${T.au} ${f(p[1])}` : f(p[0]));
+const nomL = (l: Ligne) => (lang === 'fr' ? l.fr : l.en);
+const noteL = (l: Ligne) => (lang === 'fr' ? l.nfr : l.nen);
+const txtSemis = (l: Ligne) => (l.semis.length ? (lang === 'fr' ? 'semis ' : 'sow ') + l.semis.map(fenetre).join(lang === 'fr' ? ' et ' : ' and ') : T.aucun);
+const txtRecolte = (l: Ligne) => (l.recolte.length ? l.recolte.map(fenetre).join(lang === 'fr' ? ', puis ' : ', then ') : T.nonDatee);
+const txtRecoltePhrase = (l: Ligne) => (l.recolte.length ? (lang === 'fr' ? 'récolte ' : 'harvest ') + txtRecolte(l) : T.nonDatee);
+const info = (l: Ligne) => T.phrase(nomL(l), l.tour, noteL(l), txtSemis(l), f(l.place), txtRecoltePhrase(l));
+
+const D0 = date('03-01').getTime(), D1 = date('11-30').getTime();
+const MOIS = ['03', '04', '05', '06', '07', '08', '09', '10', '11'];
+
+type Mise = { nom: string; L: number; g: number; d: number; haut: number; ligne: number; dessus: boolean; xNom: number };
+const MISES: Mise[] = [
+	{ nom: 'large', L: 720, g: 264, d: 8, haut: 22, ligne: 28, dessus: false, xNom: 44 },
+	{ nom: 'etroit', L: 360, g: 4, d: 4, haut: 22, ligne: 42, dessus: true, xNom: 44 },
+];
+
+const blocs = GROUPES.map((gr) => {
+	const rangs = RANGS[gr.circuit];
+	const plans = MISES.map((m) => {
+		const X = (md: string) => m.g + ((date(md).getTime() - D0) / (D1 - D0)) * (m.L - m.g - m.d);
+		const lignes = rangs.map((r, i) => {
+			const y0 = m.haut + 4 + i * m.ligne;
+			const yL = m.dessus ? y0 + 22 : y0 + 6; // voie du semis (centre)
+			const yB = yL + 6; // haut des barres (12 px)
+			const unite = T.unite[gr.circuit][r.n > 1 ? 1 : 0];
+			const segs = r.cultures.map((l) => {
+				const fin = l.recolte.length ? l.recolte[l.recolte.length - 1][1] : gr.eau[1];
+				const xp = X(l.place), xf = X(fin);
+				const direct = l.semis.length > 0 && l.semis[0][0] === l.place;
+				const points = l.semis.filter((s) => !s[1]).map((s) => X(s[0]));
+				const continus = l.semis.filter((s) => s[1]).map((s) => ({ x: X(s[0]), w: X(s[1]) - X(s[0]) }));
+				const xs0 = l.semis.length ? Math.min(...l.semis.map((s) => X(s[0]))) : xp;
+				return {
+					info: info(l), points, continus,
+					interieur: !direct && points.length ? { x1: Math.min(...points), x2: xp } : null,
+					place: { x: xp + 1, w: Math.max(2, xf - xp - 2) },
+					recolte: l.recolte.map((p) => ({ x: X(p[0]) + 1, w: Math.max(2, X(p[1]) - X(p[0]) - 2) })),
+					cible: { x: Math.min(xs0, xp) - 5, w: xf - Math.min(xs0, xp) + 10 },
+				};
+			});
+			return { y0, yL, yB, tour: r.tour, nom: lang === 'fr' ? r.fr : r.en, n: `${r.n} ${unite}`, segs };
+		});
+		return {
+			...m, H: m.haut + 4 + rangs.length * m.ligne + 4, lignes,
+			eau: { x: X(gr.eau[0]), w: X(gr.eau[1]) - X(gr.eau[0]) },
+			mois: MOIS.map((mm) => ({ x: X(`${mm}-01`), xm: X(`${mm}-15`), nom: moisCourt.format(date(`${mm}-15`)).replace('.', '') })),
+		};
+	});
+	return { circuit: gr.circuit, nom: lang === 'fr' ? gr.fr : gr.en, eau: `${T.enEau} ${f(gr.eau[0])} ${T.au} ${f(gr.eau[1])}`, plans };
+});
+
+// Agenda : un événement par semis, mise en place, début de récolte, remise en eau et vidange
+type Ev = { md: string; c: string; tour: string; nom: string; det: string };
+const ev: Record<'semis' | 'dehors' | 'recolte' | 'eau', Ev[]> = { semis: [], dehors: [], recolte: [], eau: [] };
+for (const gr of GROUPES) {
+	ev.eau.push({ md: gr.eau[0], c: gr.circuit, tour: '', nom: T.remise(gr.circuit), det: '' });
+	ev.eau.push({ md: gr.eau[1], c: gr.circuit, tour: '', nom: T.vidange(gr.circuit), det: '' });
+	for (const l of gr.lignes) {
+		const direct = l.semis.length > 0 && l.semis[0][0] === l.place;
+		const b = { c: gr.circuit, tour: l.tour, nom: nomL(l) };
+		for (const s of l.semis) ev.semis.push({ ...b, md: s[0], det: s[1] ? T.continu(f(s[1])) : direct ? T.tube : '' });
+		if (!direct) ev.dehors.push({ ...b, md: l.place, det: l.semis.length ? '' : T.aucun });
+		for (const r of l.recolte) ev.recolte.push({ ...b, md: r[0], det: T.jusque(f(r[1])) });
+	}
+}
+const COLS = [['semis', T.semis], ['dehors', T.dehors], ['recolte', T.recolte]] as const;
+const mois = MOIS.map((mm) => ({
+	mm, nom: moisLong.format(date(`${mm}-15`)),
+	eau: ev.eau.filter((e) => e.md.startsWith(mm)),
+	cols: COLS.map(([k, titre]) => ({ k, titre, evs: ev[k].filter((e) => e.md.startsWith(mm)).sort((a, b) => a.md.localeCompare(b.md)) })),
+}));
+const jour = (md: string) => premier(`${Number(md.slice(3))} `).trim();
+---
+
+<figure class="cal not-content" data-auj={T.auj}>
+	<figcaption class="titre">{T.titre}</figcaption>
+	<div class="barre">
+		{agenda && (
+			<div class="choix vues" role="group" aria-label={`${T.cal}, ${T.ag}`}>
+				<button type="button" data-vue="cal" aria-pressed="true">{T.cal}</button>
+				<button type="button" data-vue="ag" aria-pressed="false">{T.ag}</button>
+			</div>
+		)}
+		<div class="choix circuits" role="group" aria-label={T.circuits}>
+			<button type="button" data-c="" aria-pressed="true">{T.tout}</button>
+			{blocs.map((b) => <button type="button" data-c={b.circuit} aria-pressed="false" title={b.nom}>{b.circuit}</button>)}
+		</div>
+	</div>
+
+	<div class="vue-cal">
+		<p class="legende">
+			<span class="l-semis">{T.semis}</span>
+			<span class="l-int">{T.interieur}</span>
+			<span class="l-place">{T.place}</span>
+			<span class="l-recolte">{T.recolte}</span>
+			<span class="l-eau">{T.eau}</span>
+		</p>
+		<div class="zone">
+			{blocs.map((b) => (
+				<section class="bloc" data-c={b.circuit}>
+					<p class="tete"><strong>{b.circuit}, {b.nom}</strong> <span>{b.eau}</span></p>
+					{b.plans.map((p) => (
+						<svg class={p.nom} viewBox={`0 0 ${p.L} ${p.H}`} role="img" aria-label={`${b.circuit}, ${b.nom}, ${b.eau}`} data-g={p.g} data-w={p.L - p.g - p.d}>
+							<rect class="eau" x={p.eau.x} y={p.haut} width={p.eau.w} height={p.H - p.haut} />
+							{p.mois.map((m) => (
+								<g>
+									<line class="grille" x1={m.x} x2={m.x} y1={p.haut - 4} y2={p.H} />
+									<text class="axe" x={m.xm} y={p.haut - 8} text-anchor="middle">{m.nom}</text>
+								</g>
+							))}
+							{p.lignes.map((l) => (
+								<g>
+									<text class="tour" x={p.dessus ? 4 : 0} y={p.dessus ? l.y0 + 13 : l.yB + 10}>{l.tour}</text>
+									<text class="nom" x={p.xNom} y={p.dessus ? l.y0 + 13 : l.yB + 10}>{l.nom}<tspan class="n" dx="6">{l.n}</tspan></text>
+									{l.segs.map((s) => (
+										<g class="seg" tabindex="0" data-info={s.info}>
+											<rect class="cible" x={s.cible.x} y={l.yL - 6} width={s.cible.w} height={l.yB + 14 - (l.yL - 6)} />
+											{s.interieur && (
+												<path class="int" d={`M${s.interieur.x1} ${l.yL} H${s.interieur.x2} V${l.yB}`} />
+											)}
+											{s.continus.map((c) => <rect class="semis" x={c.x} y={l.yL - 2} width={c.w} height="4" rx="2" />)}
+											<rect class="place" x={s.place.x} y={l.yB} width={s.place.w} height="12" rx="2" />
+											{s.recolte.map((r) => <rect class="recolte" x={r.x} y={l.yB} width={r.w} height="12" rx="2" />)}
+											{s.points.map((x) => <circle class="semis point" cx={x} cy={l.yL} r="4" />)}
+										</g>
+									))}
+								</g>
+							))}
+							<g class="auj" hidden><line y1={p.haut - 4} y2={p.H} /></g>
+						</svg>
+					))}
+				</section>
+			))}
+			<div class="bulle" hidden></div>
+		</div>
+		<p class="note">{T.note}</p>
+	</div>
+
+	{agenda && (
+		<div class="vue-ag" hidden>
+			{mois.map((m) => (
+				<section class="mois" data-mm={m.mm}>
+					<h4>{m.nom}</h4>
+					{m.eau.length > 0 && (
+						<ul class="eau-ev">
+							{m.eau.map((e) => <li data-c={e.c}><span class="jour">{jour(e.md)}</span><span>{e.nom}</span></li>)}
+						</ul>
+					)}
+					<div class="cols">
+						{m.cols.map((c) => (
+							<div class={`col col-${c.k}${c.evs.length ? '' : ' vide'}`}>
+								<p class="col-titre">{c.titre}</p>
+								<ul>
+									{c.evs.map((e) => (
+										<li data-c={e.c}>
+											<span class="jour">{jour(e.md)}</span>
+											<span>{e.nom}{e.tour && <span class="t"> {e.tour}</span>}{e.det && <span class="det">, {e.det}</span>}</span>
+										</li>
+									))}
+								</ul>
+							</div>
+						))}
+					</div>
+				</section>
+			))}
+		</div>
+	)}
+
+	<details>
+		<summary>{T.table}</summary>
+		<div class="defile">
+			<table>
+				<thead><tr><th>{T.tour}</th><th>{T.culture}</th><th>{T.plants}</th><th>{T.semis}</th><th>{T.dehors}</th><th>{T.recolte}</th></tr></thead>
+				<tbody>
+					{GROUPES.flatMap((g) => g.lignes).map((l) => (
+						<tr data-c={l.tour[0]}><td>{l.tour}</td><td>{nomL(l)}</td><td>{noteL(l)}</td><td>{l.semis.length ? l.semis.map(fenetre).join(', ') : T.aucun}</td><td>{f(l.place)}</td><td>{txtRecolte(l)}</td></tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+	</details>
+</figure>
+
+<script>
+	document.querySelectorAll<HTMLElement>('figure.cal').forEach((fig) => {
+		// Onglets : circuit (filtre partout) et vue (calendrier ou agenda)
+		const presser = (groupe: string, b: HTMLButtonElement) =>
+			fig.querySelectorAll<HTMLButtonElement>(`${groupe} button`).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+		fig.querySelectorAll<HTMLButtonElement>('.circuits button').forEach((b) =>
+			b.addEventListener('click', () => {
+				presser('.circuits', b);
+				const c = b.dataset.c;
+				fig.querySelectorAll<HTMLElement>('[data-c]:not(button)').forEach((e) => (e.hidden = !!c && e.dataset.c !== c));
+				fig.querySelectorAll<HTMLElement>('.vue-ag .col').forEach((e) => e.classList.toggle('vide', !e.querySelector('li:not([hidden])')));
+				fig.querySelectorAll<HTMLElement>('.vue-ag .eau-ev').forEach((e) => (e.hidden = !e.querySelector('li:not([hidden])')));
+			}),
+		);
+		fig.querySelectorAll<HTMLButtonElement>('.vues button').forEach((b) =>
+			b.addEventListener('click', () => {
+				presser('.vues', b);
+				fig.querySelector<HTMLElement>('.vue-cal')!.hidden = b.dataset.vue !== 'cal';
+				fig.querySelector<HTMLElement>('.vue-ag')!.hidden = b.dataset.vue !== 'ag';
+			}),
+		);
+
+		// Aujourd'hui : trait dans le calendrier, mois en cours dans l'agenda (saison 2027 seulement)
+		const now = new Date(), d0 = Date.UTC(2027, 2, 1, 12), d1 = Date.UTC(2027, 10, 30, 12);
+		if (now.getTime() >= d0 && now.getTime() <= d1) {
+			const k = (now.getTime() - d0) / (d1 - d0);
+			fig.querySelectorAll<SVGSVGElement>('svg').forEach((s) => {
+				const x = Number(s.dataset.g) + k * Number(s.dataset.w);
+				const g = s.querySelector<SVGGElement>('.auj')!;
+				g.querySelector('line')!.setAttribute('x1', String(x));
+				g.querySelector('line')!.setAttribute('x2', String(x));
+				g.removeAttribute('hidden');
+			});
+			const mm = String(now.getMonth() + 1).padStart(2, '0');
+			const h = fig.querySelector(`.mois[data-mm="${mm}"]`);
+			if (h) {
+				h.classList.add('courant');
+				const ici = document.createElement('span');
+				ici.className = 'ici';
+				ici.textContent = fig.dataset.auj!;
+				h.querySelector('h4')!.append(ici);
+			}
+		}
+
+		// Bulle : survol d'une culture, ou Tab pour passer de l'une à l'autre
+		const bulle = fig.querySelector<HTMLElement>('.bulle')!;
+		const zone = fig.querySelector<HTMLElement>('.zone')!;
+		const cacher = () => { bulle.hidden = true; fig.querySelectorAll('.seg.active').forEach((e) => e.classList.remove('active')); };
+		const montrer = (g: SVGGElement) => {
+			cacher();
+			g.classList.add('active');
+			bulle.textContent = g.dataset.info!;
+			bulle.hidden = false;
+			const r = g.getBoundingClientRect(), z = zone.getBoundingClientRect();
+			bulle.style.top = `${r.bottom - z.top + 4}px`;
+		};
+		fig.querySelectorAll<SVGGElement>('.seg').forEach((g) => {
+			g.addEventListener('pointerenter', () => montrer(g));
+			g.addEventListener('focus', () => montrer(g));
+			g.addEventListener('blur', cacher);
+		});
+		zone.addEventListener('pointerleave', cacher);
+	});
+</script>
+
+<style>
+	.cal { margin: var(--space-4) 0 0; background: var(--panel); border-radius: var(--radius-md); padding: var(--space-4); }
+	.titre { margin: 0; font: 600 13px/18px var(--font-sans); color: var(--ink-muted); }
+	.barre { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); margin: var(--space-2) 0; }
+	.choix { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); overflow: hidden; }
+	.choix button { font: 500 14px/20px var(--font-sans); color: var(--ink-muted); background: transparent; border: 0; padding: 4px 12px; min-width: 2.75rem; min-height: 32px; cursor: pointer; }
+	.choix button + button { border-left: 1px solid var(--line-strong); }
+	.choix button[aria-pressed='true'] { background: var(--leaf-soft); color: var(--ink); }
+	.choix button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+	.legende { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: 0 0 var(--space-2); font: 400 13px/18px var(--font-sans); color: var(--ink-muted); }
+	.legende span::before { content: ''; display: inline-block; width: 14px; margin-right: 6px; border-radius: 2px; vertical-align: middle; }
+	.legende .l-semis::before { width: 8px; height: 8px; border-radius: 50%; background: var(--copper); }
+	.legende .l-int::before { height: 2px; background: var(--copper); }
+	.legende .l-place::before { height: 10px; background: #3f6f50; }
+	.legende .l-recolte::before { height: 10px; background: var(--leaf); }
+	.legende .l-eau::before { height: 12px; background: var(--surface-raised); }
+	.zone { position: relative; container-type: inline-size; }
+	@container (max-width: 560px) { .large { display: none !important; } }
+	@container (min-width: 561px) { .etroit { display: none !important; } }
+	.bloc { margin-top: var(--space-3); }
+	.bloc[hidden] { display: none; }
+	.tete { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--ink-muted); }
+	.tete strong { font-weight: 600; color: var(--ink); }
+	svg { display: block; width: 100%; height: auto; overflow: visible; }
+	.eau { fill: var(--surface-raised); opacity: 0.55; }
+	.grille { stroke: var(--line); stroke-width: 1; }
+	.axe { font: 400 12px var(--font-sans); fill: var(--ink-muted); }
+	.nom { font: 400 13px var(--font-sans); fill: var(--ink); }
+	.nom .n, .tour { font: 400 12px var(--font-sans); fill: var(--ink-muted); }
+	.cible { fill: transparent; }
+	.seg { outline: none; cursor: default; }
+	.seg.active .cible, .seg:focus-visible .cible { fill: var(--surface-raised); }
+	.seg:focus-visible .cible { stroke: var(--focus); stroke-width: 1.5; }
+	.int { fill: none; stroke: var(--copper); stroke-width: 2; }
+	.semis { fill: var(--copper); }
+	.point { stroke: var(--panel); stroke-width: 4; paint-order: stroke; }
+	.place { fill: #3f6f50; }
+	.recolte { fill: var(--leaf); }
+	.auj line { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 3; }
+	.bulle { position: absolute; left: 0; right: 0; margin: 0 auto; max-width: 34rem; pointer-events: none; padding: var(--space-1) var(--space-2); background: var(--surface-raised); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); font: 400 14px/20px var(--font-sans); color: var(--ink); z-index: 1; }
+	.bulle[hidden] { display: none; }
+	.note { margin: var(--space-3) 0 0; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+	.vue-ag[hidden], .vue-cal[hidden] { display: none; }
+	.mois { border-top: 1px solid var(--line); padding: var(--space-3) 0; }
+	.mois[hidden], .col[hidden], li[hidden] { display: none; }
+	.ici { margin-left: var(--space-2); padding: 1px 6px; border-radius: var(--radius-sm); background: var(--leaf-soft); font: 500 12px/16px var(--font-sans); color: var(--ink); text-transform: none; vertical-align: 2px; }
+	.auj[hidden] { display: none; }
+	.mois h4 { margin: 0 0 var(--space-2); font: 600 16px/22px var(--font-sans); color: var(--ink); text-transform: capitalize; }
+	.mois.courant { border-top: 2px solid var(--leaf); }
+	.vue-ag { container-type: inline-size; }
+	.cols { display: grid; grid-template-columns: 1fr; gap: var(--space-3) var(--space-4); }
+	.col.vide { display: none; }
+	@container (min-width: 600px) {
+		.cols { grid-template-columns: repeat(3, 1fr); }
+		.col.vide { display: block; }
+		.col.vide ul::before { content: '—'; color: var(--ink-muted); padding-left: 2.7rem; }
+	}
+	.eau-ev { list-style: none; margin: 0 0 var(--space-2); padding: 0; font: 500 14px/20px var(--font-sans); color: var(--water); }
+	.eau-ev li { display: flex; gap: var(--space-2); }
+	.eau-ev[hidden] { display: none; }
+	.col-titre { margin: 0 0 var(--space-1); font: 600 13px/18px var(--font-sans); color: var(--ink-muted); }
+	.col-semis .col-titre::before, .col-dehors .col-titre::before, .col-recolte .col-titre::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; vertical-align: 1px; }
+	.col-semis .col-titre::before { background: var(--copper); }
+	.col-dehors .col-titre::before { background: #3f6f50; border-radius: 2px; }
+	.col-recolte .col-titre::before { background: var(--leaf); border-radius: 2px; }
+	.cols ul { list-style: none; margin: 0; padding: 0; font: 400 14px/20px var(--font-sans); color: var(--ink); }
+	.cols li { display: flex; gap: var(--space-2); padding: 1px 0; }
+	.jour { flex: 0 0 2.2rem; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-muted); }
+	.cols li[hidden], .eau-ev li[hidden] { display: none; }
+	.t, .det { color: var(--ink-muted); }
+	.t { font-size: 12px; }
+	details { margin-top: var(--space-2); font-size: 14px; }
+	summary { cursor: pointer; color: var(--leaf); }
+	.defile { overflow-x: auto; }
+	table { margin-top: var(--space-2); width: 100%; border-collapse: collapse; font: 400 13px/20px var(--font-sans); }
+	th { text-align: left; font: 600 13px/18px var(--font-sans); color: var(--ink-muted); border-bottom: 1px solid var(--line-strong); padding: var(--space-1) var(--space-2) var(--space-1) 0; }
+	td { border-bottom: 1px solid var(--line); padding: 2px var(--space-2) 2px 0; vertical-align: top; }
+	tr[hidden] { display: none; }
+</style>

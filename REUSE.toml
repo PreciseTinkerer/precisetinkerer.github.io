@@ -1,0 +1,38 @@
+# Licence de chaque fichier, au format REUSE (https://reuse.software). Quand plusieurs blocs visent le même
+# fichier, le DERNIER l'emporte : du plus général au plus particulier.
+version = 1
+
+# Code et réglages du site (Astro, composants, styles, scripts) : par défaut
+[[annotations]]
+path = "**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Precise Tinkerer"
+SPDX-License-Identifier = "MIT"
+
+# Textes, photos, images et schémas
+[[annotations]]
+path = ["src/content/**", "src/assets/**", "public/partage.jpg", "public/favicon.svg", "public/schemas/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Precise Tinkerer"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
+
+# Modèles 3D des vues interactives : comme sur Printables et dans le dépôt hydroponie
+[[annotations]]
+path = "public/modeles/**"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Precise Tinkerer"
+SPDX-License-Identifier = "LicenseRef-OCL-1.1-GAtt-1"
+
+# Carte réservoir : schéma KiCad et rendu 3D de la carte (composants des bibliothèques KiCad et d'Espressif)
+[[annotations]]
+path = ["public/schemas/carte-reservoir-schema.*", "public/modeles/carte-reservoir/carte_*.3mf"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Precise Tinkerer", "KiCad Libraries contributors", "Espressif Systems"]
+SPDX-License-Identifier = "CERN-OHL-S-2.0 AND CC-BY-SA-4.0 WITH KiCad-libraries-exception"
+
+# Tiers : pompes Kamoer, modèle 3D d'Adafruit repris tel quel
+[[annotations]]
+path = "public/modeles/doseur/pompes.3mf"
+precedence = "override"
+SPDX-FileCopyrightText = "Adafruit Industries"
+SPDX-License-Identifier = "LicenseRef-Adafruit"

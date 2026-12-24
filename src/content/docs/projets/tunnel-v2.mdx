@@ -1,0 +1,110 @@
+---
+title: Tunnel v2
+description: The growing tunnel of the 2027 system — 24 Dutch buckets in 4 rows, 3 aisles, a frame braced against the wind and 4 v2 towers at the end.
+sidebar:
+  label: Tunnel v2
+---
+
+import { Aside, Badge } from '@astrojs/starlight/components';
+import Lien from '../../../components/Lien.astro';
+import LienCarte from '../../../components/LienCarte.astro';
+import Vue3D from '../../../components/Vue3D.astro';
+
+<Badge text="Planned" variant="note" /> <Badge text="Version v2, 2027 season" variant="tip" />
+
+## What it is for
+
+The follow-up to the <Lien href="/projets/tunnel-2026/">2026 tunnel</Lien>, for the
+<Lien href="/concepts/systeme/">2027 system</Lien>. Same idea: *Dutch buckets* under a wooden frame,
+plants that climb and fruit that hangs. But **24 buckets instead of 10**, room to walk between the rows,
+and a frame that stands up to the wind.
+
+| <span class="sr-only">Feature</span> | 2026 tunnel (v1) | Tunnel v2 |
+|---|---|---|
+| Buckets | 10, in 2 rows of 5 | **24**, in 4 rows of 6 |
+| Aisles | 1, 954 mm wide | **3**, 700 mm wide |
+| Footprint (wood) | 2000 × 1264 mm | 2000 × 3070 mm |
+| Height | 2282 mm | 2282 mm, unchanged |
+| Roof | half circle | two quarter circles and a flat part: more headroom in the aisles |
+| Training | wire mesh | mesh on the outer rows, **strings** on the middle rows (tomatoes) |
+| Frame | no bracing along the length, wood on the ground | middle posts, portal frames, gussets, braces, on paving slabs |
+| Towers | — | **4 v2 towers** at the end of the tunnel |
+
+## How it works
+
+| Step | Where |
+|---|---|
+| 1. The solution reaches the **dripper** in each bucket | same ring dripper as v1 |
+| 2. It flows through the substrate of the **bucket** (12 L Bato) | same printed two-half lid |
+| 3. Excess water leaves through the bucket's **siphon** into the **collector** Ø 50 | one collector per row, 4 in all |
+| 4. Two HT-50 **return** lines lead to the **sump** | a 30 L tub at the end of the tunnel |
+| 5. The **4 towers** at the other end have their own drains | to 2 small sumps, one per side aisle |
+
+Turn the tunnel and hide the mesh to see the frame; the **cross-section** shows the four rows and the
+three aisles.
+
+<Vue3D
+	dossier="tunnel-v2"
+	hauteur="38rem"
+	lang="en"
+	pieces={[
+		{ fichier: 'ossature.3mf', nom: 'Wooden frame and shelves', couleur: '#c49a63' },
+		{ fichier: 'dalles.3mf', nom: '50 × 50 paving slabs (12)', couleur: '#a7a49c' },
+		{ fichier: 'equerres.3mf', nom: 'Brackets and M8 bolts', couleur: '#5f6a75', metal: true },
+		{ fichier: 'grillage.3mf', nom: 'Wire mesh', couleur: '#7d8790', metal: true },
+		{ fichier: 'ficelles.3mf', nom: 'Training strings (12)', couleur: '#b39b6b' },
+		{ fichier: 'couvercle.3mf', nom: 'Lids, half A (24)', matiere: 'asa-jet-black', aretes: true, eclate: 60 },
+		{ fichier: 'couvercle_b.3mf', nom: 'Lids, half B (24)', matiere: 'asa-jet-black', aretes: true, eclate: 60 },
+		{ fichier: 'goutteur.3mf', nom: 'Ring drippers (24)', matiere: 'asa-jet-black', aretes: true },
+		{ fichier: 'insert.3mf', nom: 'Foam inserts (24)', couleur: '#c9b458' },
+		{ fichier: 'seau.3mf', nom: 'Bato 12 L buckets (24)', couleur: '#4f6b55' },
+		{ fichier: 'siphon.3mf', nom: 'Siphons (illustration)', couleur: '#2a2d30' },
+		{ fichier: 'collecteurs.3mf', nom: 'Collectors Ø 50 (4)', couleur: '#c8cdd2' },
+		{ fichier: 'retours.3mf', nom: 'HT-50 returns and plugs', couleur: '#8f989f' },
+		{ fichier: 'puisard.3mf', nom: 'Sump', couleur: '#8c939a' },
+		{ fichier: 'tour_pot.3mf', nom: 'v2 towers: pots', matiere: 'asa-signal-white', poses: 'tour_pots' },
+		{ fichier: 'tour_pied.3mf', nom: 'v2 towers: bases', matiere: 'asa-jet-black', poses: 'tour_bases' },
+		{ fichier: 'tour_tete.3mf', nom: 'v2 towers: heads', matiere: 'asa-signal-white', poses: 'tour_tetes' },
+		{ fichier: 'tour_patte_bas.3mf', nom: 'v2 towers: lower brackets', matiere: 'asa-jet-black', poses: 'tour_bases' },
+		{ fichier: 'tour_patte_haut.3mf', nom: 'v2 towers: upper brackets', matiere: 'asa-signal-white', poses: 'tour_tetes' },
+		{ fichier: 'tour_panier.3mf', nom: 'v2 towers: net pots', couleur: '#3a4047', poses: 'tour_paniers' },
+		{ fichier: 'tour_substrat.3mf', nom: 'v2 towers: substrate', couleur: '#b0623a', poses: 'tour_substrats' },
+		{ fichier: 'evacuations.3mf', nom: 'Tower drains HT-50', couleur: '#6f8597' },
+		{ fichier: 'coude_ht.3mf', nom: 'Drain elbows', couleur: '#6f8597', poses: 'evac_coudes' },
+		{ fichier: 'puisards_tours.3mf', nom: 'Tower sumps (2)', couleur: '#8c939a' },
+	]}
+/>
+
+| Part | What changes |
+|---|---|
+| **Rows** | 6 buckets per row at a 320 mm pitch, in the same 2000 mm length; row axes at ±500 and ±1500 mm from the middle |
+| **Aisles** | 700 mm between buckets: the width comes from walking comfort |
+| **Roof** | quarter circles of 600 mm radius and a 1876 mm flat part: 2212 mm clear under the ridge, instead of ~2050 at best in v1 |
+| **Frame** | 70 × 35 wood, 45 × 70 posts; posts at the end of the middle rows, two portal frames, solid Douglas fir gussets, braces lengthwise, crosswise and at the foot |
+| **Supports** | 8 posts and 4 short legs on 12 garden slabs 500 × 500 × 50, not anchored; wood 25 mm above the gravel |
+| **Wood** | untreated Douglas fir, never touching the ground |
+| **Collectors** | level, closed at the end by an HT-50 double socket and a plug: removable for rinsing |
+| **Towers** | 4 v2 towers screwed to the end posts: 11 levels in the middle, 8 against the walls |
+
+<Aside type="caution">
+- The returns and the tower drains **block the end of the side aisles** 15–30 cm above the ground:
+  enter these aisles from the other end.
+- The tower sumps only hold **about 10 L of usable water** each: the inlet through the wall sets the level.
+- The frame is sized for the mesh alone. If you ever add a film: take it off in winter, a film loaded
+  with snow is not planned for.
+</Aside>
+
+## Project status
+
+| Item | Status |
+|---|---|
+| Complete 3D model, towers included | done (November 2026) |
+| Construction | for the 2027 season |
+| Printed parts | the same as v1 (lid, dripper), 24 of each |
+
+<LienCarte title="2026 tunnel (v1)" description="The version built and used in 2026: 10 buckets, one aisle" href="/projets/tunnel-2026/" />
+<LienCarte title="Hydroponic towers" description="The v2 towers at the end of the tunnel" href="/projets/tours/" />
+
+## License
+
+**3D model**: Open Community License v1.1 + GAtt (attribution).

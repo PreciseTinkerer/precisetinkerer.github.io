@@ -1,0 +1,198 @@
+/* Thème Starlight aux couleurs du design system Precise Tinkerer (palette « Racines », sombre seulement).
+   Les jetons viennent de tokens.css, les composants pt- de composants.css. */
+
+/* ---- Jetons -> variables de Starlight ---- */
+:root,
+:root[data-theme='dark'],
+:root[data-theme='light'] {
+	color-scheme: dark;
+	--sl-color-white: var(--ink);
+	--sl-color-gray-1: var(--ink);
+	--sl-color-gray-2: var(--ink);
+	--sl-color-gray-3: var(--ink-muted);
+	--sl-color-gray-4: var(--line-strong);
+	--sl-color-gray-5: var(--line);
+	--sl-color-gray-6: var(--surface-raised);
+	--sl-color-gray-7: var(--surface-raised);
+	--sl-color-black: var(--surface);
+
+	--sl-color-accent-low: var(--leaf-soft);
+	--sl-color-accent: var(--leaf);
+	--sl-color-accent-high: var(--leaf);
+	--sl-color-green-low: var(--leaf-soft);
+	--sl-color-green: var(--leaf);
+	--sl-color-green-high: var(--leaf);
+	--sl-color-orange-low: var(--copper-soft);
+	--sl-color-orange: var(--copper);
+	--sl-color-orange-high: var(--copper);
+	--sl-color-blue-low: var(--water-soft);
+	--sl-color-blue: var(--water);
+	--sl-color-blue-high: var(--water);
+	--sl-color-red-low: var(--alert-soft);
+	--sl-color-red: var(--alert);
+	--sl-color-red-high: var(--alert);
+	--sl-color-purple-low: var(--copper-soft);
+	--sl-color-purple: var(--copper);
+	--sl-color-purple-high: var(--copper);
+
+	--sl-color-text: var(--ink);
+	--sl-color-text-accent: var(--leaf);
+	--sl-color-text-invert: var(--on-leaf);
+	--sl-color-bg: var(--surface);
+	--sl-color-bg-nav: var(--surface);
+	--sl-color-bg-sidebar: var(--surface);
+	--sl-color-bg-inline-code: var(--panel);
+	--sl-color-bg-accent: var(--leaf);
+	--sl-color-hairline-light: var(--line);
+	--sl-color-hairline: var(--line);
+	--sl-color-hairline-shade: var(--panel);
+	--sl-color-backdrop-overlay: rgb(12 26 21 / 0.8);
+
+	/* Pas d'ombres : les surfaces se séparent par un filet */
+	--sl-shadow-sm: none;
+	--sl-shadow-md: none;
+	--sl-shadow-lg: none;
+
+	--sl-font: var(--font-sans);
+	--sl-font-mono: var(--font-mono);
+	--sl-text-body: 1.0625rem;      /* body 17 / 28 */
+	--sl-line-height: 1.647;
+	--sl-text-h1: 2.25rem;          /* h1 36 / 44 */
+	--sl-text-h2: 1.5rem;           /* h2 24 / 32 */
+	--sl-text-h3: 1.25rem;
+	--sl-text-h4: 1.0625rem;
+	--sl-line-height-headings: 1.25;
+	--sl-content-width: 45rem;      /* colonne de lecture ~720 px */
+}
+
+/* ---- Texte ---- */
+.sl-markdown-content :is(h1, h2, h3, h4) { font-weight: 600; letter-spacing: -0.01em; }
+.sl-markdown-content h2 { line-height: 2rem; }
+h1#_top { line-height: 2.75rem; letter-spacing: -0.01em; }
+.sl-markdown-content a:not([class]) { color: var(--leaf); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.sl-markdown-content a:not([class]):hover { color: var(--ink); }
+.sl-markdown-content code:not(pre code) { background: var(--panel); border-radius: var(--radius-sm); padding: 1px 4px; font-size: 0.9em; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Tableaux : en-têtes en Plex Sans demi-gras ink-muted, filets line (19/12/2026 : plus de mono espacée pour les libellés) */
+.sl-markdown-content table { border-collapse: collapse; }
+.sl-markdown-content :is(th, td) { border-bottom: 1px solid var(--line); padding: var(--space-2) var(--space-4) var(--space-2) 0; }
+.sl-markdown-content th { background: none; font: 600 13px/18px var(--font-sans); text-align: left; color: var(--ink-muted); border-bottom-color: var(--line-strong); }
+.sl-markdown-content tr:nth-child(2n) { background: none; }
+
+/* Images des fiches : jamais plus larges que la colonne, ni démesurées sur grand écran */
+.sl-markdown-content img { max-width: min(100%, 36rem); height: auto; display: block; margin-inline: auto; border-radius: var(--radius-md); }
+
+/* ---- Encadrés (Aside) -> pt-note : fond plat, filet line tout autour, jamais de bordure colorée d'un seul côté ---- */
+.starlight-aside { border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-4); background: var(--surface-raised); }
+.starlight-aside__title { font: 600 14px/18px var(--font-sans); gap: var(--space-2); margin-bottom: var(--space-1); }
+.starlight-aside__icon { width: 16px; height: 16px; }
+.starlight-aside__content { font-size: 15px; line-height: 24px; }
+.starlight-aside--tip { background: var(--leaf-soft); }      /* astuce */
+.starlight-aside--tip .starlight-aside__title { color: var(--leaf); }
+.starlight-aside--note { background: var(--water-soft); }    /* mesure, protocole */
+.starlight-aside--note .starlight-aside__title { color: var(--water); }
+.starlight-aside--caution,
+.starlight-aside--danger { background: var(--alert-soft); } /* mise en garde */
+.starlight-aside--caution .starlight-aside__title,
+.starlight-aside--danger .starlight-aside__title { color: var(--alert); }
+
+/* ---- Badge -> pt-tag ---- */
+.sl-badge { border: none; border-radius: var(--radius-sm); padding: 2px var(--space-2); font: 500 13px/18px var(--font-sans); background: var(--leaf-soft); color: var(--leaf); }
+.sl-badge.success, .sl-badge.default, .sl-badge.tip { background: var(--leaf-soft); color: var(--leaf); }
+.sl-badge.note { background: var(--water-soft); color: var(--water); }
+.sl-badge.caution { background: var(--copper-soft); color: var(--copper); }
+.sl-badge.danger { background: var(--alert-soft); color: var(--alert); }
+
+/* ---- Cartes et cartes-liens ---- */
+.card, .sl-link-card { background: var(--surface-raised); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: none; }
+.sl-link-card:hover { background: var(--surface-raised); border-color: var(--line-strong); }
+.sl-link-card .title { font-weight: 600; }
+.sl-link-card .description { color: var(--ink-muted); font-size: 15px; line-height: 24px; }
+.sl-link-card .icon { color: var(--leaf); }
+.card .icon { background: var(--leaf-soft); color: var(--leaf); border-radius: var(--radius-sm); }
+
+/* ---- Boutons -> pt-btn ---- */
+.sl-link-button { border-radius: var(--radius-sm); font: 600 15px/20px var(--font-sans); padding: 10px var(--space-4); }
+.sl-link-button.primary { background: var(--copper); border-color: var(--copper); color: var(--on-copper); }
+.sl-link-button.primary:hover { background: var(--copper); filter: brightness(1.08); color: var(--on-copper); }
+.sl-link-button.secondary, .sl-link-button.minimal { border: 1px solid var(--line-strong); background: transparent; color: var(--ink); }
+.sl-link-button.minimal:hover, .sl-link-button.secondary:hover { background: var(--surface-raised); color: var(--ink); }
+
+/* ---- En-tête, barre latérale, sommaire ---- */
+.header { border-bottom: 1px solid var(--line); }
+.site-title { font: 600 18px/24px var(--font-sans); letter-spacing: -0.01em; color: var(--ink); }
+#starlight__sidebar a[aria-current='page'] { background: var(--leaf-soft); color: var(--ink); font-weight: 600; border-radius: var(--radius-sm); }
+#starlight__sidebar .group-label .large { font: 600 13px/18px var(--font-sans); color: var(--ink-muted); }
+starlight-toc a[aria-current='true'] { color: var(--leaf); }
+site-search button[data-open-modal] { border-radius: var(--radius-sm); border-color: var(--line); background: var(--panel); }
+
+/* ---- Accueil : grille des projets (pt-card), 1 à 3 colonnes ---- */
+.grille-projets { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: var(--space-4); margin-top: var(--space-4); }
+.grille-projets > * { margin-top: 0 !important; }
+
+/* Animations : 120 ms au plus, coupées si l'utilisateur le demande */
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Titres de cartes : crème, pas soulignés (le lien de texte vert reste pour la prose) */
+.sl-markdown-content :is(.pt-card__titre, .sl-link-card) a, .sl-link-card .title { color: var(--ink); text-decoration: none; }
+.sl-markdown-content .pt-card__titre a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Logo « Germe » : 32 px à côté du nom (EnTete du design system) */
+.site-title { gap: var(--space-2); }
+.site-title img { height: 32px; width: 32px; }
+
+/* Photo verticale : largeur bornée, centrée */
+.sl-markdown-content .photo-portrait { display: block; width: 100%; max-width: 30rem; height: auto; margin-inline: auto; border-radius: var(--radius-md); }
+
+/* Accueil : texte du principe et photo côte à côte, empilés sur téléphone */
+.sl-markdown-content .principe { display: grid; grid-template-columns: 1fr 15rem; gap: var(--space-8); align-items: start; }
+.sl-markdown-content .principe > * { margin-top: 0; }
+.sl-markdown-content .principe figure { margin: 0; }
+.sl-markdown-content .principe img { display: block; width: 100%; height: auto; border-radius: var(--radius-md); }
+.sl-markdown-content .principe figcaption { margin-top: var(--space-2, 8px); font: 400 14px/20px var(--font-sans); color: var(--ink-muted); }
+@media (max-width: 50rem) { .sl-markdown-content .principe { grid-template-columns: 1fr; } .sl-markdown-content .principe figure { max-width: 20rem; } }
+
+/* Menu du téléphone (trois traits) : bouton carré du design system au lieu de la pastille claire de Starlight */
+nav.sidebar button.sl-menu-button {
+	background-color: var(--panel);
+	color: var(--ink);
+	border: 1px solid var(--line-strong);
+	border-radius: var(--radius-sm);
+	box-shadow: none;
+}
+nav.sidebar button.sl-menu-button:has(~ :popover-open) { background-color: var(--leaf-soft); border-color: var(--leaf); }
+
+/* Photos côte à côte (CardGrid) : même cadre 4:5, recadrées au centre, pour que les paires s'alignent.
+   Exception : class="haute" garde la photo entière (tour vue du pied au sommet). */
+.sl-markdown-content .card-grid > img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius-md); }
+.sl-markdown-content .card-grid > img.haute { aspect-ratio: auto; }
+
+/* ---- États (menu, badges, cartes) : construit leaf, en construction copper, conçu water, plus d'actualité gris ---- */
+.sl-badge.default { background: var(--surface-raised); color: var(--ink-muted); }
+/* Badge de version ou de saison : contour neutre, pour ne pas se confondre avec un état */
+.sl-badge.tip { background: transparent; color: var(--ink-muted); box-shadow: inset 0 0 0 1px var(--line-strong); }
+/* Menu : mot d'état court, coloré, à gauche du nom, largeur fixe pour aligner les noms */
+nav.sidebar a:has(> .sl-badge.etat) { display: flex; align-items: baseline; gap: 0.6rem; }
+nav.sidebar .sl-badge.etat { order: -1; flex-shrink: 0; width: 4.7rem; box-sizing: border-box; text-align: center; white-space: nowrap; padding: 1px 0.25rem; font: 500 12px/16px var(--font-sans); }
+/* Légende des états (accueil) */
+.legende-etats { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); font: 500 13px/18px var(--font-sans); color: var(--ink-muted); margin-top: var(--space-2); }
+.legende-etats span::before { content: ''; display: inline-block; width: 0.55rem; height: 0.55rem; border-radius: 50%; margin-right: 0.4rem; vertical-align: 0.05rem; background: currentColor; }
+.legende-etats .construit::before { background: var(--leaf); }
+.legende-etats .construction::before { background: var(--copper); }
+.legende-etats .concu::before { background: var(--water); }
+.legende-etats .archive::before { background: var(--ink-muted); opacity: 0.6; }
+.pt-tag--archive { background: var(--surface-raised); color: var(--ink-muted); }
+/* Accueil : « Plus d'actualité » en liste compacte, pas en cartes : la hiérarchie se voit */
+.liste-archives { list-style: none; padding: 0; margin: var(--space-2) 0 0; border-top: 1px solid var(--line); }
+.liste-archives li { padding: var(--space-2) 0; border-bottom: 1px solid var(--line); color: var(--ink-muted); line-height: 1.5; }
+.liste-archives a { font-weight: 600; }
+
+/* Schémas jusqu'à 1080 px sur grand écran (19/12/2026) : la colonne de texte est collée au sommaire de droite, le schéma
+   s'étend vers la gauche dans la marge vide du volet principal, sans passer sous le menu. Sous 72rem (pas de sommaire
+   à droite), rien ne change. Conteneur limité au grand écran : sur téléphone, le sommaire déroulant est en position fixe
+   dans ce volet, et un conteneur le décalerait. */
+@media (min-width: 72rem) {
+	.main-pane { container: volet / inline-size; }
+	/* la marge des schémas est dans src/components/Schema.astro */
+}

@@ -1,0 +1,148 @@
+---
+title: Valve box
+description: Twelve motorised valves choose which water flows past the single set of probes — four drums, tap water, rainwater, drain.
+sidebar:
+  order: 7
+---
+
+import { Aside, Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Vue3D from '../../../components/Vue3D.astro';
+import Schema from '../../../components/Schema.astro';
+
+<Badge text="Planned" variant="note" /> <Badge text="Not printed yet" variant="tip" />
+
+## What it is for
+
+Laboratory probes (pH, EC, oxygen, temperature) are expensive and need calibrating: there is
+**only one set** for the four drums. Instead of moving the probes, the water moves. The valve box
+opens the right path so that one drum's water flows through the measuring column, then back into
+**its own** drum. The principle is described in [the system](/concepts/systeme/).
+
+## How it works
+
+Twelve **motorised ball valves**, one per water path, plugged into twelve sockets on the front:
+
+| Row | col. 1 | col. 2 | col. 3 | col. 4 | col. 5 | col. 6 |
+|---|---|---|---|---|---|---|
+| **top**: into the loop | drum 1 out | drum 2 out | drum 3 out | drum 4 out | tap water | rainwater |
+| **bottom**: out of the loop | drum 1 return | drum 2 return | drum 3 return | drum 4 return | drain | spare |
+
+| Item | Role |
+|---|---|
+| **Ball valves** 24 V, 6 W, 2 wires, **normally closed** | powered, the valve opens in about 15 s; unpowered, it closes by itself |
+| Seeed **XIAO ESP32-C6** | receives orders from Home Assistant over WiFi |
+| 2 **Adafruit 6318** boards | 8 MOSFET outputs each, driven over I2C (MCP23017): 16 outputs, 12 used |
+| **MINI560 PRO** | steps the valves' 24 V down to 5 V for the XIAO |
+
+**A power cut closes everything**: the measuring column stays full and the pH probe stays wet.
+That is why the valves are normally closed, not polarity-reversing.
+
+<Aside type="caution" title="Valve order">
+Open the **return** before the **outlet**, close the outlet before the return. An open inlet on a
+column with no way out puts it under pressure.
+</Aside>
+
+## The box
+
+Turn the box around, tick "Exploded" to lift the lid; a horizontal **section** shows both boards
+above the magnets. The engraved names of drums 3 and 4 are placeholders, and the labels are in
+French.
+
+<Vue3D
+	dossier="boite-vannes"
+	lang="en"
+	hauteur="30rem"
+	pieces={[
+		{ fichier: 'corps.3mf', nom: 'Body', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'couvercle.3mf', nom: 'Lid', matiere: 'asa-signal-white', aretes: true, eclate: 50 },
+		{ fichier: 'verrou.3mf', nom: 'XIAO latch', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'prises.3mf', nom: '2-pin sockets (12)', couleur: '#4f9a3a' },
+		{ fichier: 'cartes.3mf', nom: 'Adafruit 6318 (2)', couleur: '#1c1f24' },
+		{ fichier: 'xiao.3mf', nom: 'XIAO ESP32-C6', couleur: '#2f55c8' },
+		{ fichier: 'mini.3mf', nom: 'MINI560 PRO', couleur: '#3a6fb0' },
+		{ fichier: 'jack.3mf', nom: '24 V jack', couleur: '#2f3338' },
+		{ fichier: 'aimants.3mf', nom: 'Magnets', couleur: '#c4c9d0', metal: true },
+	]}
+/>
+
+**Design points that matter**
+
+- **211 × 72 × 53 mm**. Twelve sockets in a single row would take about 400 mm, more than printer
+  beds: hence **two rows of six**, one column per drum.
+- **One socket per valve**: pluggable 3.81 mm pitch panel-mount terminal blocks, nothing to
+  solder. Each valve's **name** is engraved above its socket.
+- Both 6318 boards sit on **ribbed pins**, the MINI560 in a clip-in cradle, the XIAO under its
+  latch: the same fixings as the [doser](/projets/doseur/) and the
+  [measuring box](/projets/boite-mesure/), already validated on test prints.
+- **24 V jack** at the left end, **USB-C** at the right end, at the same height.
+- **Four magnets** slid in from outside, plus **two screws** through the bottom.
+- Box mounted **sockets facing down**: the terminal blocks do not like splashes (IP20). The twelve
+  cables then pull the box sideways, which a magnet holds poorly: keep the screws.
+
+| Printing | Setting |
+|---|---|
+| Material | ASA |
+| Printer | 250 mm bed (Prusa CORE One) |
+| Supports | none; 5 mm brim for the body |
+| Time | 4 h 24 for body, lid and latch, 135 g |
+
+**Print the test piece first**: a 3 mm plate with one column of two sockets, their screw holes,
+the engraved names and the jack hole (20 min, 7.5 g). It checks the cut-outs and the screw grip
+before printing the box.
+
+## Wiring
+
+<Schema fichier="boite-vannes-cablage" alt="Valve box wiring diagram: 24 V jack, resettable fuse, MINI560 PRO and diode to the XIAO, two 6318 boards on I2C (0x20 and 0x21), twelve valves on their channels" />
+
+The diagram is in French. The two boards are daisy-chained over **STEMMA QT**; the second one
+takes address **0x21** by soldering its A0 jumper closed. Board 0x20: the four drums (outlet and
+return). Board 0x21: tap water, rainwater, drain, spare; four channels free.
+
+| Part | Quantity |
+|---|---|
+| Motorised ball valve, NC, 2 wires, 24 V DC, 6 W | 12 |
+| Adafruit 6318 board (MCP23017 + 8 MOSFETs) | 2 |
+| Seeed XIAO ESP32-C6 | 1 |
+| MINI560 **PRO** converter, 24 V → 5 V | 1 |
+| SS34 Schottky diode | 1 |
+| Resettable fuse (PTC) 3 A, 30 V or more | 1 |
+| DC-022B jack, 5.5 × 2.1 mm | 1 |
+| Pluggable panel-mount terminal block, 3.81 mm pitch, 2 pins (frame, header, plug) | 12 |
+| STEMMA QT cables, 50 and 100 mm | 1 + 1 |
+| 24 V power supply, **3 A** | 1 |
+| Neodymium magnets 19 × 9 × 4.6 mm, and 2 countersunk Ø 4.5 screws | 4 + 2 |
+
+<Aside type="caution" title="Before wiring">
+- **Twelve identical sockets**: any plug fits any socket. A swapped plug sends water from one drum
+  into another. Label each cable with the name engraved above its socket.
+- A **shorted** output (failed MOSFET) leaves its valve open. Two drums open together drain into
+  each other (communicating vessels): mixing and overflow. No firmware can stop that; Home
+  Assistant has to watch the volumes.
+- The 6318 accepts **24 V at most**: measure the power supply with no load.
+- **When the XIAO restarts**, the 6318 outputs float for a moment; Adafruit does not say whether
+  they are pulled down. Before the first valve: 24 V connected, XIAO unplugged, **no red LED
+  lit**, a test valve stays closed.
+- The valves' return goes through each board's GND terminal, wired back to the jack, **never**
+  through the STEMMA QT cable.
+- **3 A** supply: all twelve valves open at once draw 3 A. In use, only two or three.
+</Aside>
+
+## Project status
+
+| Item | Status |
+|---|---|
+| Box | designed and checked (interferences, clearances), **not printed yet** |
+| Sockets and jack | dimensions validated with test prints |
+| Firmware | **not written yet** |
+| Drums 3 and 4 | placeholder engraved names, to change before printing |
+
+<CardGrid>
+	<LinkCard title="The system" description="The measuring loop and the valve opening order" href="/concepts/systeme/" />
+	<LinkCard title="Probe storage stand" description="Where the probes sleep in winter" href="/projets/support-sondes/" />
+	<LinkCard title="Sources on GitHub" description="SolidCraft models and 3MF files of the box" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/models/valve-box" />
+</CardGrid>
+
+## Licenses
+
+- **3D model**: Open Community License v1.1 + GAtt (attribution).
+- **Diagram**: CERN-OHL-S v2.

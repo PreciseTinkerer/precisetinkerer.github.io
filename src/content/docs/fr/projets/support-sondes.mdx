@@ -1,0 +1,122 @@
+---
+title: Support des sondes Atlas Scientific
+description: Quatre éprouvettes pour hiverner les sondes pH, oxygène dissous, conductivité et température, avec un dos qui enroule les câbles.
+sidebar:
+  order: 3
+---
+
+import { Aside, Badge, LinkCard } from '@astrojs/starlight/components';
+import Vue3D from '../../../../components/Vue3D.astro';
+import { Image } from 'astro:assets';
+import ensemble from '../../../../assets/support-sondes/ensemble.png';
+import dos from '../../../../assets/support-sondes/dos.png';
+import coupe from '../../../../assets/support-sondes/coupe-ph.png';
+
+<Badge text="En service" variant="success" /> <Badge text="Version v12" variant="tip" />
+
+## À quoi ça sert
+
+En hiver, la culture s'arrête et les sondes sortent des réservoirs. Elles ne se rangent pas
+toutes de la même façon : une sonde **pH** qui sèche est perdue, une sonde de **conductivité**
+se garde à sec. Ce support range les quatre sondes de la [boîte de mesure](/fr/projets/boite-mesure/)
+au même endroit, chacune comme le demande son fabricant, avec son câble enroulé derrière.
+
+<Image src={ensemble} alt="Support imprimé en blanc : quatre éprouvettes sur un socle, sondes en place, dos à enrouleurs derrière" />
+
+## Comment ça marche
+
+| Sonde | Rangement | Éprouvette |
+|---|---|---|
+| **pH** | **humide** : 5,6 mL de solution de conservation Atlas | taraudée : la sonde reste serrée dans son raccord, vissé dedans. Le tube est fermé, la solution ne s'évapore pas |
+| **Oxygène dissous** | **humide** : 5,6 mL de solution Zéro D.O., ou eau du robinet | taraudée, comme le pH |
+| **Conductivité** K 1.0 | **à sec**, rincée à l'eau claire | lisse : la sonde s'enfile et repose au fond, fentes d'écoulement au pied |
+| **Température** PT-1000 | **à sec**, rincée | lisse, comme la conductivité |
+
+**Le raccord fait bouchon.** En service, chaque sonde est serrée dans un raccord Atlas
+« Probe Pipe Fitting » au pas **1/2" NPT**, vissé dans un té en PVC. Pour le rangement, on dévisse le
+raccord du té et on le revisse dans l'éprouvette, sonde comprise : rien à démonter, et la pointe
+s'arrête toujours à **8 mm du fond**, 25 mm dans la solution.
+
+<Image src={coupe} alt="Coupe de l'éprouvette pH : raccord vissé dans le taraudage, sonde dans la solution, pointe à 8 mm du fond" />
+
+## Pièces imprimées
+
+Tourne le support, coche « Éclaté » pour écarter le dos et lever les sondes. La **coupe** en
+longueur montre le taraudage et la solution d'une éprouvette.
+
+<Vue3D
+	dossier="support-sondes"
+	hauteur="30rem"
+	pieces={[
+		{ fichier: 'eprouvettes.3mf', nom: 'Éprouvettes et socle', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'dos.3mf', nom: 'Dos à enrouleurs', matiere: 'asa-signal-white', aretes: true, eclate: [0, 45, 0] },
+		{ fichier: 'raccord.3mf', nom: 'Raccords Atlas 1/2" NPT', couleur: '#2b2d30', eclate: 60 },
+		{ fichier: 'sonde.3mf', nom: 'Sondes (approx.)', couleur: '#c9ced4', eclate: 60 },
+		{ fichier: 'cables.3mf', nom: 'Câbles enroulés', couleur: '#1f2124', eclate: [0, 45, 0] },
+		{ fichier: 'solution.3mf', nom: 'Solution de conservation', couleur: '#7fb3d9' },
+		{ fichier: 'aimants.3mf', nom: 'Aimants (facultatifs)', couleur: '#c4c9d0', metal: true },
+	]}
+/>
+
+<LinkCard title="Télécharger sur Printables" description="Fichiers 3MF prêts à imprimer, bague d'essai du filetage, STEP" href="https://www.printables.com/model/1945724-atlas-scientific-probe-storage-stand-ph-do-ec-pt-1" />
+<LinkCard title="Sources sur GitHub" description="Modèles SolidCraft, 3MF et STEP" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/models/probe-stand" />
+
+**Les points de conception qui comptent**
+
+- **Socle de 203 × 60 mm, quatre éprouvettes** gravées EC · pH · DO · Temp, dans l'ordre des prises
+  de la boîte de mesure.
+- **Dos à enrouleurs** : deux taquets en demi-disque par sonde, de rayon 18 mm (le rayon de courbure
+  du câble), environ **1 m de câble en 4 tours**. En haut, un berceau en U tient la fiche SMA ou BNC.
+- **Dos sans vis** : deux tenons en bas, deux clips en trou de serrure en haut. On le présente 6 mm
+  plus haut, on le pousse contre les tubes, puis on le fait descendre de 6 mm pour le verrouiller.
+- **Fixation au choix** : deux vis Ø 3, ou quatre aimants 19 × 9 × 4,6 mm clipsés sous le socle,
+  pour une étagère en acier.
+
+<Image src={dos} alt="Dos à enrouleurs vu de derrière : deux taquets par sonde, câbles enroulés, fiches dans leur berceau en haut" />
+
+| Impression | Réglage |
+|---|---|
+| Matière | ASA (PETG possible) |
+| Couches | 0,2 mm, 4 périmètres, remplissage gyroïde 40 % |
+| Supports | aucun : éprouvettes debout, socle sur le plateau ; dos couché sur sa face avant |
+| Avant la première sonde | remplir les tubes d'eau et les laisser 24 h sur un essuie-tout : une fuite se voit tout de suite |
+
+<Aside type="tip" title="Imprimer d'abord la bague d'essai">
+Le taraudage 1/2" NPT est dessiné avec **0,5 mm de jeu** au rayon. Sur mon imprimante, environ
+0,3 mm se perd à l'impression : le raccord nu entre d'environ 14,5 mm à la main, puis bloque ferme.
+La bague d'essai (fournie) dit en quelques minutes si ton imprimante fait pareil, avant d'imprimer le
+support entier.
+</Aside>
+
+## Matériel
+
+| Pièce | Quantité |
+|---|---|
+| Raccord Atlas Scientific « Probe Pipe Fitting » 1/2" NPT | 1 par sonde humide (pH, DO) |
+| Ruban téflon | 3 ou 4 tours par raccord |
+| Vis Ø 3 × 10 mm au moins, ou aimants 19 × 9 × 4,6 mm | 2 vis, ou 4 aimants (facultatif) |
+
+Sondes prévues (fiches Atlas) : conductivité K 1.0 Ø 12 mm, pH Ø 12 mm, oxygène dissous Ø 16,5 mm,
+gaine de la PT-1000 Ø 6 mm.
+
+<Aside type="caution">
+- **Serrer à la main**, puis 1 à 2 tours au plus : un filet NPT forcé fend le plastique imprimé.
+  Téflon dans le sens du filet.
+- **Jamais d'eau déminéralisée ni osmosée** pour la sonde pH : seulement sa solution de
+  conservation.
+- **Hors gel** : une sonde pH gelée est perdue.
+- Au retour en service, **réétalonner le pH** (3 points).
+</Aside>
+
+## État du projet
+
+| Élément | État |
+|---|---|
+| Support et dos v12 | imprimés, en service |
+| Version publiée | dos à colonnes plus larges (6 mm entre deux colonnes, pour le câble Ø 5 de la PT-1000) et clips en trou de serrure : **pas encore imprimée telle quelle** |
+| Sonde d'oxygène dissous | prévue pour 2027 ; son éprouvette est déjà là |
+
+## Licence
+
+**Modèle 3D** : Open Community License v1.1 + GAtt (attribution) — imprimer, modifier et utiliser
+pour soi, oui ; vendre des impressions ou des kits, sur demande.

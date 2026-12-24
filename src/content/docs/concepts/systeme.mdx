@@ -1,0 +1,165 @@
+---
+title: The system
+description: Four independent hydroponic circuits, a shared measuring loop, automatic dosing, run by Home Assistant — 2027 season.
+sidebar:
+  order: 1
+---
+
+import { Aside, Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import Lien from '../../../components/Lien.astro';
+import Schema from '../../../components/Schema.astro';
+import recolte from '../../../assets/photos/recolte.jpg';
+import potimarron from '../../../assets/photos/melons.jpg';
+import futs from '../../../assets/photos/dutch-buckets-rail.jpg';
+import bucket from '../../../assets/photos/courgette-bucket.jpg';
+
+<Badge text="In progress" variant="caution" /> <Badge text="2027 season" variant="tip" />
+
+Vegetables grown **without soil, outdoors**: the roots receive water enriched with nutrients,
+which then flows back to its reservoir. Each plant family has **its own circuit**, with its own
+recipe. Everything that can be is **measured and automated**, but every automation has a
+safeguard, and nothing happens blind.
+
+What actually ran in 2026, before this system: [the 2026 setup](/concepts/installation-2026/).
+
+<Schema fichier="systeme-en" lang="en" alt="2027 overview: four circuits A, B, C, R connected to a shared measuring loop, fed with mains water and nutrients, run by Home Assistant" />
+
+## Four circuits, four recipes
+
+A lettuce, a cabbage, a tomato and a carrot don't have the same appetite. Putting them on the
+same solution serves everyone badly: in 2026, tomatoes and squash shared the same water —
+perfect squash, failed tomatoes. In 2027, crops are **grouped by needs**, and each group has its
+own circuit.
+
+| Circuit | Crops | Growing system | Target EC (mS/cm) | pH |
+|---|---|---|---|---|
+| **A** — light leafy | salads, lamb's lettuce, spinach, basil, parsley, chives… | 3 towers, 7 levels | 0.8 – 1.5 | 5.5 – 6.0 |
+| **B** — brassicas | red cabbage, broccoli, cauliflower, chard, celery, fennel, pak choi | 2 towers, 9 levels | 2.0 – 2.6 | 6.0 – 6.2 |
+| **C** — fruiting crops | tomatoes, peppers, squash, cucumbers, climbing beans | 24 Dutch buckets, 2.5 m trellis | 2.2 – 2.6 | 5.5 – 6.5 |
+| **R** — roots | carrots, beetroot, radishes, turnips | sand tubes, one plant per tube | 1.0 – 1.8 | 6.0 – 6.5 |
+
+**EC** (electrical conductivity) measures the amount of dissolved salts, hence nutrients: it's
+the number watched every day, together with **pH**.
+
+<CardGrid>
+	<Image src={recolte} alt="A 2026 harvest on a table: lettuce, courgettes, white onions and more" />
+	<Image src={potimarron} alt="Two melons on the trellis, 2026 season" />
+</CardGrid>
+
+## One circuit
+
+Each circuit is a closed loop, the same for all four:
+
+1. A **120 L drum** (about 100 L usable) holds the nutrient solution.
+2. A **pump** sends it to the crops through a filter and a pressure reducer. Part of it goes
+   straight back into the drum through a Venturi nozzle, which stirs and aerates.
+3. A **motorised valve** opens the irrigation, which also allows stirring or measuring without
+   watering.
+4. Water flowing through the crops drains into a **sump**, from which a second pump lifts it back
+   into the drum. Nothing is lost, and **no water ever passes from one circuit to another**.
+
+Each drum has its own <Lien href="/projets/carte-reservoir/">board</Lien>: water height measured by **pressure at the bottom**, high and low
+levels, temperature. A shared air pump oxygenates all four drums.
+
+<CardGrid>
+	<Image src={futs} alt="Two Dutch buckets of circuit C on their drain pipe, stakes and drip line, 2026 season" />
+	<Image src={bucket} alt="A courgette and its flowers next to a Dutch bucket, 2026 season" />
+</CardGrid>
+
+## The measuring loop: a single set of probes
+
+pH, EC, temperature and dissolved oxygen are measured by lab-grade **Atlas Scientific probes**.
+They are expensive and need calibrating: there is **only one set** for the four circuits.
+
+The <Lien href="/projets/boite-vannes/">**valve box**</Lien> (twelve motorised valves) chooses which drum sends its water into a vertical
+**measuring column**: flow meter, temperature, EC, pH, oxygen. The water leaves at the bottom and
+returns to **its own** drum.
+
+- **Switching drums**: open the return of the previous drum, the column drains into it by
+  gravity; close it, then fill with the new one. No water mixes, none is thrown away.
+- **Between measurements the column stays full**: the oxygen probe is damaged by air.
+- The valves are **closed when unpowered**: a power cut closes everything, the column stays full.
+
+<Aside type="caution" title="Valve order">
+Open the **return** before the **supply**, close the supply before the return. An open inlet on
+a column with no outlet puts it under pressure.
+</Aside>
+
+## Dosing: straight into the measuring column
+
+The nutrients are three-part liquid concentrates (Terra Aquatica TriPart: Micro, Grow, Bloom),
+plus **calcium nitrate** and an acid to lower the pH. Each jug sits on a **scale** that tells
+what's left, and has its own **peristaltic pump** and **its own injection point** in the measuring
+column. Dosing happens where measuring happens: the probe sees the effect of every dose.
+
+<Aside type="danger" title="Dosing order is not negotiable">
+**Micro → Calcium → Grow → Bloom → pH Down**, letting the water circulate in between. Mixed
+while concentrated, some components precipitate — calcium with the phosphates and sulfates of
+Bloom, above all: they form a deposit the plants can no longer take up. Jugs, pumps and
+injection points are lined up in that order.
+</Aside>
+
+The tap water is **hard and alkaline**: it already brings calcium and pushes the pH up with
+every top-up. Hence **no "pH Up"**, and dosing in two steps: about 70 %, circulate, measure
+again, then complete. **The measured EC wins**, not the recipe.
+
+<LinkCard title="Nutrient jug scales" description="A WiFi scale with a display under each jug — the full project page" href="/projets/balances/" />
+
+## Water: top-ups, with limits
+
+Mains water also enters **through the measuring column**, and flows down into the drum that
+needs it. It first goes through a check valve and a pressure reducer; the returns end **above**
+the water in the drums, so a nutrient solution can never flow back into the drinking water
+network. Rainwater will later take the same path.
+
+<Aside type="caution" title="The anti-drain lock">
+In 2026, one stormy night, containers tipped over: the reservoir drained, the valve refilled it,
+nine times in a row — **630 L** into the ground. Since then, after **two top-ups within
+12 hours**, the third one is refused, the valve is closed and the phone gets an alert. It must be
+**re-armed by hand**: a leak must never be able to re-arm itself.
+</Aside>
+
+## The brain: Home Assistant
+
+Each device is a **small standalone ESP32 board** talking over WiFi to **Home Assistant**, the
+home automation software running around the clock on a Raspberry Pi. The boards' firmware is
+written with **ESPHome**.
+
+| Home Assistant… | Example |
+|---|---|
+| keeps the history | volume, pH, EC and temperature curves per drum |
+| decides | which drum to measure, when to top up, which dose to inject |
+| keeps a log | valve left open, pump drawing no power, board offline |
+| alerts | phone notification for anything that needs a human |
+
+**A missing reading is shown as unknown, never as zero.** A drum reported empty when its sensor
+simply went silent would trigger false alarms, or worse, top-ups.
+
+## The full fluid diagram
+
+For builders: all the plumbing, valve by valve. Page 1, the four circuits; page 2, the shared
+equipment (clean water, measuring loop, dosing, aeration), drawn by height — the top of the
+drawing is the top of the installation. Tap a diagram to open it full size. Labels are in French.
+
+<Schema fichier="fluidique-2027-1" source="fluidique-2027" lang="en" alt="Fluid diagram, page 1: the four circuits A, B, C and R, each with drum, pump, filter unit, irrigation valve, crops, sump and sensors" />
+
+<Schema fichier="fluidique-2027-2" source="fluidique-2027" lang="en" alt="Fluid diagram, page 2: upstream and downstream manifolds, vertical measuring block, injection of the five nutrients, mains and rain water, aeration" />
+
+## Status of each part
+
+| Part | Status |
+|---|---|
+| Jug scales | <Badge text="in use" variant="success" /> |
+| Measuring box (pH, EC, temperature) | <Badge text="in use" variant="success" /> |
+| Top-up anti-drain lock | <Badge text="in use" variant="success" /> |
+| Hydroponic towers, dosing pump box | <Badge text="planned" variant="note" /> |
+| Valve box, reservoir board (pressure level) | <Badge text="planned" variant="note" /> |
+| Dissolved oxygen, calcium nitrate | <Badge text="chosen" variant="note" /> |
+| Four circuits built | <Badge text="spring 2027" variant="caution" /> |
+
+<Aside type="caution" title="Water and electricity">
+A hydroponic setup mixes water, pumps and mains power. Everything plugged into the mains stays
+out of splash range, on an outlet protected by a residual-current device (RCD). The electronic
+boards on this site run on 5 V or 24 V.
+</Aside>

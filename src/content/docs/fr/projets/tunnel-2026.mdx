@@ -1,0 +1,99 @@
+---
+title: Tunnel 2026
+description: Le tunnel de culture de la saison 2026 — ossature bois, grillage cintré et dix Dutch buckets pour les courges, avec ses pièces imprimées.
+sidebar:
+  label: Tunnel 2026 (v1)
+---
+
+import { Aside, Badge, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import Lien from '../../../../components/Lien.astro';
+import LienCarte from '../../../../components/LienCarte.astro';
+import Vue3D from '../../../../components/Vue3D.astro';
+import face from '../../../../assets/photos/tunnel-face.jpg';
+import debut from '../../../../assets/photos/tunnel-debut-saison.jpg';
+import toit from '../../../../assets/photos/tunnel-courges-toit.jpg';
+
+<Badge text="Plus d'actualité" variant="default" /> <Badge text="Version v1, saison 2026" variant="tip" />
+
+## À quoi ça sert
+
+Un **tunnel de culture** pour les plantes qui grimpent et qui pèsent : courges, courgettes,
+concombres, melons. Dix *Dutch buckets* sont alignés sous une ossature en bois ; les tiges
+montent sur le grillage des côtés, passent par-dessus le toit, et les fruits pendent dans le vide.
+C'était le circuit C de l'<Lien href="/fr/concepts/installation-2026/">installation 2026</Lien>.
+
+<Image src={face} alt="Le tunnel en pleine saison, vu de face : courges et concombres sur le grillage, buckets noirs alignés au pied" />
+
+<CardGrid>
+	<Image src={debut} alt="Début de saison : les buckets encore vides sur leurs tablettes de chaque côté, le fût bleu au milieu du tunnel" />
+	<Image src={toit} alt="Des courges qui pendent sous le toit du tunnel, entre les chevrons et le grillage" />
+</CardGrid>
+
+## Comment ça marche
+
+| Étape | Où |
+|---|---|
+| 1. La solution arrive au **goutteur** posé dans chaque bucket | un anneau percé de dix trous, autour du pied de la plante |
+| 2. Elle traverse le substrat du **bucket** (Bato de 12 L) | fermé par un **couvercle** imprimé |
+| 3. L'eau en trop rejoint un **collecteur** Ø 50 mm | un tube sous chaque rangée, percé sous chaque bucket |
+| 4. Les deux collecteurs rejoignent le **puisard** | un bac de 30 L au bout du tunnel, par des tubes HT-50 |
+
+Tourne le tunnel, puis utilise la **coupe en travers** pour voir un bucket posé sur sa tablette,
+et le collecteur logé sous son fond relevé.
+
+<Vue3D
+	dossier="tunnel-v1"
+	hauteur="36rem"
+	pieces={[
+		{ fichier: 'ossature.3mf', nom: 'Ossature en bois', couleur: '#c49a63' },
+		{ fichier: 'grillage.3mf', nom: 'Grillage', couleur: '#9aa4ad', metal: true },
+		{ fichier: 'couvercle.3mf', nom: 'Couvercles, moitié A (10)', matiere: 'asa-jet-black', aretes: true, eclate: 60 },
+		{ fichier: 'couvercle_b.3mf', nom: 'Couvercles, moitié B (10)', matiere: 'asa-jet-black', aretes: true, eclate: 60 },
+		{ fichier: 'goutteur.3mf', nom: 'Goutteur annulaire', matiere: 'asa-jet-black', aretes: true },
+		{ fichier: 'insert.3mf', nom: 'Inserts en mousse (10)', couleur: '#5b6168' },
+		{ fichier: 'seau.3mf', nom: 'Buckets Bato 12 L (10)', couleur: '#26292d' },
+		{ fichier: 'collecteurs.3mf', nom: 'Collecteurs Ø 50', couleur: '#c8cdd2' },
+		{ fichier: 'evacuation.3mf', nom: 'Tubes et coudes HT-50', couleur: '#8a9096' },
+		{ fichier: 'puisard.3mf', nom: 'Puisard', couleur: '#b4bac0' },
+	]}
+/>
+
+| Pièce | Rôle |
+|---|---|
+| **Ossature** | bois de 70 × 35 mm : 2000 mm de long, 1264 de large, 2282 de haut ; 10 tablettes de bucket au pas de 400 mm, 5 de chaque côté |
+| **Grillage** | fil Ø 2 mm, maille de 50 mm : deux côtés droits et un toit en demi-cercle de 600 mm de rayon |
+| **Couvercle** (imprimé) | deux moitiés **identiques**, l'une tournée d'un demi-tour ; elles se clipsent et s'emboîtent par un jonc dans une gorge ; un col Ø 52 au milieu tient l'insert |
+| **Goutteur annulaire** (imprimé) | anneau creux Ø 118, dix trous Ø 1,2 sur le dessus, un raccord cannelé pour un tuyau de 5 / 6 ; calé dans le bucket par le couvercle |
+| **Insert** | rondelle de mousse Ø 48 × 19, fendue en étoile, tenue dans le col du couvercle |
+| **Collecteur** | tube Ø 50 mm posé sur les tablettes, sous le fond relevé des buckets |
+
+<Aside type="caution">
+- Le modèle ne **perce pas le puisard** : prévois deux trous Ø 50 pour les tubes de retour.
+- Dans le modèle, le fil du faîte est **noyé dans la faîtière** : baisse la faîtière de 2,5 mm,
+  ou remonte le toit d'autant.
+</Aside>
+
+| Impression | Réglage |
+|---|---|
+| Matière | **ASA noir** (dehors, au soleil) |
+
+**À acheter** : 10 buckets Bato 30 × 25 (12 L), un bac Utz Rako de 30 L pour le puisard, des tubes et
+coudes HT-50, du tube Ø 50 pour les collecteurs, du bois de 70 × 35 et du grillage à maille de 50 mm
+(fil Ø 2).
+
+## État du projet
+
+| Élément | État |
+|---|---|
+| Tunnel v1, 10 buckets | construit, en service toute la saison 2026 |
+| Limites | ossature jugée trop faible : aucun triangle dans la longueur, bois posé au sol |
+| Suite | le système 2027 passe au <Lien href="/fr/projets/tunnel-v2/">tunnel v2</Lien> : 4 rangées de 6 buckets, ossature renforcée |
+
+<LienCarte title="Tunnel v2" description="La version du système 2027 : 24 buckets, 3 allées, ossature renforcée" href="/fr/projets/tunnel-v2/" />
+
+<LinkCard title="Sources sur GitHub" description="Modèle OpenSCAD, pièces achetées en 3MF et assemblage STEP d'origine" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/models/tunnel-2026" />
+
+## Licence
+
+**Modèle 3D** : Open Community License v1.1 + GAtt (attribution).

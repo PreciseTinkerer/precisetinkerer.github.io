@@ -1,0 +1,142 @@
+---
+title: Hydroponic towers
+description: Columns of printed pots, three plants per level, drip-watered from the top and free to turn on themselves.
+sidebar:
+  order: 5
+---
+
+import { Aside, Badge, LinkCard, CardGrid, Steps } from '@astrojs/starlight/components';
+import Vue3D from '../../../components/Vue3D.astro';
+
+<Badge text="Planned" variant="note" /> <Badge text="Version v2, 2027 season" variant="tip" />
+
+## What it is for
+
+A tower grows **many plants on one square metre**: each pot holds three net cups, and the pots
+stack. Water starts at the top, runs through the growing cubes from pot to pot and drops back into
+its tank at the bottom. Lettuce, herbs and cabbages grow there; fruiting vegetables, hungrier, have
+their own buckets (see [the system](/concepts/systeme/)).
+
+| Circuit (2027) | Towers |
+|---|---|
+| A — light leaves | 3 towers of 7 pots |
+| B — cabbages | 2 towers of 9 pots |
+
+## Tower v2
+
+The original design stays: same pots (without their central tube), same net cups. What changes is
+everything around them: the tower is **held against a wooden batten** instead of standing on a
+tank, **drip-watered** by a shared line, and it **turns** to bring any pocket in front of you.
+
+Turn the tower, tick "Exploded" to lift the lid. A **height section** through the crown shows the
+six drippers; a lengthwise section shows the column.
+
+<Vue3D
+	lang="en"
+	dossier="tour"
+	hauteur="36rem"
+	pieces={[
+		{ fichier: 'etage.3mf', nom: 'Pots (9)', matiere: 'asa-signal-white', aretes: true, poses: 'etage' },
+		{ fichier: 'plug.3mf', nom: 'Pocket plug', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'down.3mf', nom: 'Bottom pot', matiere: 'asa-jet-black', aretes: true },
+		{ fichier: 'mesh.3mf', nom: 'Foam filter', couleur: '#5b6168' },
+		{ fichier: 'embase.3mf', nom: 'Base spigot', matiere: 'asa-jet-black', aretes: true },
+		{ fichier: 'patte_bas.3mf', nom: 'Lower bracket', matiere: 'asa-jet-black', aretes: true },
+		{ fichier: 'couronne.3mf', nom: 'Dripper crown', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'cover.3mf', nom: 'Lid', matiere: 'asa-signal-white', aretes: true, eclate: 80 },
+		{ fichier: 'patte_haut.3mf', nom: 'Upper bracket', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'goutteur.3mf', nom: 'Gardena drippers', couleur: '#26292d', poses: 'goutteur' },
+		{ fichier: 'panier.3mf', nom: 'Net cups', couleur: '#3a4047', poses: 'panier' },
+		{ fichier: 'substrat.3mf', nom: 'Rockwool cubes', couleur: '#cdbb8c', poses: 'substrat' },
+		{ fichier: 'latte.3mf', nom: '45 × 70 batten', couleur: '#c9a36b' },
+	]}
+/>
+
+| Part | Role |
+|---|---|
+| **Pot** Ø 130 × 156 mm | three pockets tilted at 45°, a Ø 65 net cup in each; pots clip together with a bayonet (six lugs, a quarter turn) |
+| **Bottom pot** | no pockets, it carries the tower: its collar sits in the lower bracket, and the tower turns on it. A foam filter holds back the roots |
+| **Base spigot** | clipped under the bottom pot, a funnel ending in a **Ø 50 male spigot**: it slides into a DN 50 PVC drain pipe, whose seal lets the tower turn |
+| **Crown** | on the last pot: six clips for the micro-tube and the drippers |
+| **Brackets** | screwed to a 45 × 70 batten: the lower one carries, the upper one holds without carrying |
+
+**Why six drippers for three pockets?** The pockets alternate from one pot to the next: water
+leaving a net cup skips the next pot and lands on the cube two pots lower. There are therefore **two
+separate cascades**, even pots and odd pots. Three drippers would leave one cascade dry. The six are
+placed where a drop falls **straight** onto a cube, without sliding over the pocket: checked by a
+flow simulation, which tolerates ± 4 mm and ± 10° of assembly error.
+
+**Pressure-compensating drippers** (Gardena 2 L/h): every dripper gives the same flow, at the top
+of the line as at the end, with no adjustment. The amount of water is set by the length of the pump
+cycles.
+
+<Aside type="caution">
+These drippers need **pressure**: a pump with at least 7 or 8 m of head. A fountain pump is not
+enough.
+</Aside>
+
+**The brackets are calculated.** A tower of 11 full pots weighs about 27.5 kg, carried permanently
+by a plastic arm: the stress in the lower bracket stays below 4.5 MPa. The first version reached
+12.5 MPa where the arm meets the ring, too much for plastic under constant load (it creeps).
+
+## Assembly
+
+<Steps>
+1. Screw the lower bracket to the batten (3 stainless wood screws Ø 5 × 40).
+2. Filter in the bottom pot, base spigot locked underneath. Lower the assembly into the bracket ring
+   until the collar sits. Push the drain pipe on from below, leaving a few millimetres: **the pipe
+   must not carry the tower**.
+3. Stack the pots, every other one turned by 60° (staggered pockets).
+4. Drippers into the micro-tube, tube pressed into the crown clips, the six joined together above.
+   Crown locked on the last pot, with enough slack in the supply tube for the tower to turn.
+5. Upper bracket slid around the crown, pressed against the batten and screwed: its height sets
+   itself. Lid.
+</Steps>
+
+| Print | Setting |
+|---|---|
+| Material | **ASA** (outdoors, in the sun); lower part in black, the rest in white |
+| Supports | none for the v2 parts: bottom pot upright (45° conical underside), base spigot upright on its male end, crown upright, lid and brackets upside down |
+
+**To buy**: DN 50 PVC or PP pipe with socket and seal, 6 Gardena 2 L/h pressure-compensating
+drippers (ref. 13302), micro-tube and tees, 5 stainless wood screws Ø 5 × 40, a 45 × 70 Douglas fir
+batten, Ø 65 net cups and rockwool cubes.
+
+<Aside type="tip">
+Gardena's "4.6 mm" micro-tube: Gardena does not say whether this is the inner or outer diameter.
+The crown clips are designed for 4.6 inner: **measure your tube** before printing the crown.
+</Aside>
+
+## Where it comes from: v1
+
+v1 is my original design: pots stacked on a **Ø 215 tank** with its own pump
+at the foot, and a **360° nozzle** at the top spraying into the centre of the column. Three towers
+of 7 pots ran through the 2026 season.
+
+It has its own tank and pump, so it runs on its own. For one tower without the rest of the
+system, see [Standalone tower](/projets/tour-autonome/).
+
+What changes with v2:
+
+| v1 | v2 |
+|---|---|
+| one pump and one tank per tower | one pump and one watering line shared per circuit; the tower drains straight back to the tank |
+| 360° nozzle at the top | six drippers, three per cascade of cubes |
+| tower standing on its tank | tower held by two brackets, free to turn |
+
+## Project status
+
+| Item | Status |
+|---|---|
+| v1: 3 towers of 7 pots | printed, in use in 2026 |
+| v2 | designed and checked (interferences, wall thickness, water flow, bracket bending), **not printed yet** |
+| Drippers and micro-tube | to be measured on delivery, before printing the crown |
+
+<CardGrid>
+	<LinkCard title="The system" description="How the towers fit into the four circuits" href="/concepts/systeme/" />
+	<LinkCard title="Source code and models" description="OpenSCAD model, SolidCraft scripts and 3MF files" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/models/towers" />
+</CardGrid>
+
+## License
+
+**3D model**: Open Community License v1.1 + GAtt (attribution).

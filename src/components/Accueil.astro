@@ -1,0 +1,61 @@
+---
+/**
+ * Bandeau d'accueil (remplace le Hero de Starlight ; seule page qui en a un : l'accueil, en gabarit doc pour garder le menu).
+ * Panneau sombre : titre display, accroche, boutons (frontmatter hero:) ; à droite, la photo d'une courgette à côté d'un Dutch bucket
+ * (sous les boutons sur téléphone). Retenue le 18/12/2026 contre un mini-schéma du système.
+ */
+const PAGE_TITLE_ID = '_top'; // identifiant du titre attendu par Starlight (lien d'évitement, sommaire)
+import { LinkButton } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import photo from '../assets/photos/courgette-bucket.jpg';
+
+const { entry, lang } = Astro.locals.starlightRoute;
+const { title = entry.data.title, tagline, actions = [] } = entry.data.hero || {};
+const alt = lang === 'en' ? 'A courgette and its flowers next to a Dutch bucket, 2026 season' : 'Une courgette et ses fleurs à côté d’un Dutch bucket, saison 2026';
+---
+
+<div class="accueil">
+	<div class="texte">
+		<h1 id={PAGE_TITLE_ID} data-page-title set:html={title} />
+		{tagline && <p class="accroche" set:html={tagline} />}
+		{actions.length > 0 && (
+			<div class="actions">
+				{actions.map(({ link: href, text, variant, icon }) => (
+					<LinkButton {href} {variant} icon={icon?.name}>{text}</LinkButton>
+				))}
+			</div>
+		)}
+	</div>
+	<div class="photo">
+		<Image src={photo} width={720} {alt} />
+	</div>
+</div>
+
+<style>
+	.accueil {
+		display: grid;
+		grid-template-columns: 1fr;
+		background: var(--panel);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-md);
+		overflow: hidden;
+		margin-block: var(--space-8);
+	}
+	.accueil > * { min-width: 0; }
+	.texte { padding: var(--space-8); display: flex; flex-direction: column; gap: var(--space-4); }
+	h1#_top {
+		margin: 0;
+		font: 600 clamp(40px, 6vw, 56px) / 1.12 var(--font-sans);
+		letter-spacing: -0.02em;
+		color: var(--ink);
+	}
+	.accroche { margin: 0; max-width: 34rem; color: var(--ink-muted); font-size: 17px; line-height: 28px; }
+	.actions { display: flex; flex-wrap: wrap; gap: var(--space-4); margin-top: var(--space-2); }
+	.photo img { display: block; width: 100%; height: 240px; object-fit: cover; object-position: 50% 30%; }
+
+	@media (min-width: 50rem) {
+		.accueil { grid-template-columns: 7fr 5fr; }
+		.texte { padding: 48px var(--space-8); }
+		.photo img { height: 100%; }
+	}
+</style>

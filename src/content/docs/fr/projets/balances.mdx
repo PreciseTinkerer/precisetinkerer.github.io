@@ -1,0 +1,252 @@
+---
+title: Balances des bidons
+description: Une balance WiFi à écran sous chaque bidon de nutriments de 5 L — ce qui reste, en litres, sur l'écran et dans Home Assistant.
+sidebar:
+  order: 1
+---
+
+import { Aside, Badge, LinkCard, CardGrid, Steps } from '@astrojs/starlight/components';
+import Vue3D from '../../../../components/Vue3D.astro';
+import Schema from '../../../../components/Schema.astro';
+import { Image } from 'astro:assets';
+import photo from '../../../../assets/photos/balance-ecran.jpg';
+import ensemble from '../../../../assets/balances/ensemble.png';
+import interieur from '../../../../assets/balances/interieur.png';
+import ecran from '../../../../assets/balances/ecran.png';
+
+<Badge text="En service" variant="success" /> <Badge text="Version E1" variant="tip" />
+
+## À quoi ça sert
+
+La station de dosage puise dans **cinq bidons de 5 L** : Micro, Grow, Bloom, Calcium et pH Down.
+Chaque bidon est posé sur sa propre balance. Elle affiche **combien il en reste** sur son écran
+et l'envoie à Home Assistant, en grammes et en litres. On sait ainsi quand racheter, combien on
+consomme, et si la pompe a vraiment dosé ce qu'elle croit avoir dosé.
+
+<Image src={photo} alt="Balance à écran imprimée en ASA blanc, l'écran affiche MICRO 2,04 L" />
+
+<Image src={ensemble} alt="Balance à écran assemblée, en ASA blanc : socle, plateau à rebords et écran e-paper en façade" />
+
+## Comment ça marche
+
+Une **cellule de charge** se plie de quelques microns sous le poids. Un **convertisseur 24 bits**
+mesure cette flexion, et un **microcontrôleur WiFi** transforme la mesure en grammes puis en litres.
+Il l'affiche sur l'écran et l'envoie à Home Assistant.
+
+| Élément | Rôle |
+|---|---|
+| Cellule TAL220 10 kg | se déforme sous le bidon (montage en Z : un bout vissé au socle, l'autre sous le plateau) |
+| ADC Adafruit NAU7802 | mesure la déformation, bruit mesuré **±0,12 g** |
+| Seeed XIAO ESP32-C6 | calcule masse et volume, les affiche et les envoie en WiFi |
+| Écran e-paper 2,13" | volume restant, jauge, masse ; garde l'image sans courant |
+| Câble USB-C | seule liaison avec l'extérieur |
+
+**Une balance = une carte complète.** Pas de multiplexeur, pas de câble entre les balances :
+chacune vit sa vie et se remplace seule.
+
+| Calcul | Formule |
+|---|---|
+| Masse | (lecture brute − zéro) ÷ comptes par gramme |
+| Volume | (masse − tare du bidon) ÷ densité du liquide |
+
+<Aside type="caution" title="La température fait dériver le zéro">
+Environ **±10 g par 10 °C**. Sur une dose de quelques minutes, la mesure est juste au gramme.
+D'un jour à l'autre, en plein air, elle dérive de plusieurs dizaines de grammes :
+suivre la consommation **dose par dose**, pas jour par jour. La TAL220 est prévue pour
+**−10 à +40 °C** : garder les bidons à l'ombre.
+</Aside>
+
+## Pièces imprimées
+
+Tourne la balance au doigt ou à la souris, pince ou utilise la molette pour zoomer, coche
+« Éclaté » pour voir l'intérieur.
+
+<Vue3D
+	dossier="balance-ecran"
+	pieces={[
+		{ fichier: 'socle.3mf', nom: 'Socle', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'capot.3mf', nom: 'Couvercle', matiere: 'asa-signal-white', aretes: true, eclate: 45 },
+		{ fichier: 'plateau.3mf', nom: 'Plateau', matiere: 'asa-signal-white', aretes: true, eclate: 90 },
+		{ fichier: 'cale.3mf', nom: 'Cale', matiere: 'asa-signal-white', aretes: true, eclate: 90 },
+		{ fichier: 'verrou.3mf', nom: 'Verrou du XIAO', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'ecran.3mf', nom: 'Écran e-paper', couleur: '#30343a' },
+		{ fichier: 'cellule.3mf', nom: 'Cellule', couleur: '#aeb4bb', metal: true },
+		{ fichier: 'vis.3mf', nom: 'Vis', couleur: '#aeb4bb', metal: true },
+		{ fichier: 'nau.3mf', nom: 'NAU7802', couleur: '#2f7a4a' },
+		{ fichier: 'xiao.3mf', nom: 'XIAO', couleur: '#2f55c8' },
+		{ fichier: 'aimants.3mf', nom: 'Aimants', couleur: '#c4c9d0', metal: true },
+	]}
+/>
+
+<LinkCard title="Télécharger sur Printables" description="Fichiers 3MF prêts à imprimer, STEP, pièces test" href="https://www.printables.com/model/1883493-smart-scale-with-e-paper-display-for-5-l-jugs-tal2" />
+
+**Les points de conception qui comptent**
+
+- **Une seule forme** de 201 × 102 × 32 mm : la face avant inclinée à 40° porte l'écran,
+  le couvercle s'encastre à fleur, sans joint visible.
+- **Ni vis ni colle pour les cartes** : l'écran glisse entre deux joues et le couvercle l'enferme ;
+  le NAU7802 tient sur quatre pions ; le XIAO est tenu par un **verrou** imprimé qui appuie sur
+  son blindage, pour que le câble USB ne fasse pas levier sur la carte.
+- **Aimants** dans les flancs : les balances tiennent sur une étagère en acier, côte à côte. Ou
+  quatre vis par le fond.
+
+<Image src={ecran} alt="Face avant inclinée de la balance avec l'écran e-paper" />
+
+| Impression | Réglage |
+|---|---|
+| Matière | **ASA** (dehors, au soleil et au froid) ; PETG en intérieur. **Pas de PLA** : il flue sous 6 kg et le zéro dérive |
+| Couches | 0,2 mm, 4 périmètres, remplissage gyroïde 40 % |
+| Cale | **100 %** de remplissage : elle porte toute la charge |
+| Supports | aucun |
+
+<Aside type="tip">Imprime d'abord les **pièces test** (écran, XIAO, NAU7802, rail de la cellule,
+aimant ; quelques minutes chacune) : elles valident les ajustements sur *ton* imprimante avant
+d'imprimer le socle.</Aside>
+
+## Électronique
+
+<Image src={interieur} alt="Intérieur du socle : cellule de charge, NAU7802 et XIAO en place" />
+
+| Pièce | Quantité |
+|---|---|
+| Cellule de charge TAL220, 10 kg | 1 |
+| Adafruit NAU7802 (réf. 4538) | 1 |
+| Seeed XIAO ESP32-C6, sans connecteurs | 1 |
+| Écran WeAct Studio 2,13" e-paper noir et blanc, avec sa nappe 8 fils | 1 |
+| Câble Qwiic / STEMMA QT 15–20 cm, un bout coupé | 1 |
+| Vis M5×20 (bout fixe) et M4×20 (bout chargé) | 2 + 2 |
+| Aimants néodyme 19 × 9 × 4,6 mm (option) | 4 |
+| Chargeur USB 5 V, ≥ 3 A pour cinq balances | — |
+
+<Schema fichier="balance-ecran-cablage" alt="Schéma de câblage de la balance à écran" />
+
+| De | Vers le XIAO |
+|---|---|
+| Cellule rouge / noir / blanc / vert | NAU7802 **E+ / E− / A− / A+** (pas le XIAO) |
+| Qwiic rouge / noir / blanc / jaune | **3V3 / GND / D4 / D5** |
+| Écran VCC / GND | **5V / GND** |
+| Écran SCL / SDA | **D8 / D10** |
+| Écran CS / D/C / RES / BUSY | **D7 / D9 / D3 / D2** |
+
+<Aside>Pour le Qwiic, fie-toi à la **position** dans le connecteur (GND, V+, SDA, SCL), pas à la
+couleur : certains câbles n'ont pas de fil bleu. Le « SDA » de l'écran est la donnée SPI, pas
+de l'I2C. Si le blanc et le vert de la cellule sont inversés, la pente sort négative — l'étalonnage
+l'absorbe, rien à recâbler.</Aside>
+
+## Montage
+
+<Steps>
+
+1. TAL220 sur le bloc fixe, plaquée contre le rail, câble vers l'arrière : 2 × M5×20 par
+   dessous.
+2. Enfoncer le NAU7802 sur ses quatre pions et câbler le bornier (rouge E+, noir E−, vert A+,
+   blanc A−).
+3. Souder le câble Qwiic **et** la nappe de l'écran sur le XIAO. Pencher la carte pour engager sa
+   prise USB-C dans le trou de la paroi arrière, puis poser l'autre bout dans la butée en U.
+4. Pousser le verrou en travers du XIAO jusqu'au clic des deux dents. Pour l'enlever, écarter ses
+   pattes.
+5. Passer le câble Qwiic et la nappe **sous** la cellule, par l'encoche de la nervure, à plat sur
+   le fond. **Aucun câble ne doit toucher la cellule.**
+6. Brancher la nappe au dos du module d'écran. Engager le module par le haut entre les deux joues
+   et le faire glisser jusqu'à la butée, dalle vers la fenêtre.
+7. Vérifier le jeu entre la cellule et le socle, puis clipser le capot.
+8. Enfoncer les aimants dans leurs logements jusqu'au clic (définitif).
+9. Cale de 8 mm par l'ouverture du capot, plateau dessus : 2 × M4×20.
+
+</Steps>
+
+Pour rouvrir le capot, enlever d'abord le plateau (2 vis M4).
+
+## Firmware
+
+Firmware **ESPHome**, le même pour les cinq balances. Chaque balance n'a qu'un petit fichier :
+son nom, le nom affiché sur l'écran, la densité de son liquide.
+
+| Fichier, dans [firmware/](https://github.com/PreciseTinkerer/hydroponie/tree/main/firmware) | Contenu |
+|---|---|
+| `common/scale-common.yaml` | le firmware commun : cellule, étalonnage, WiFi, sorties sûres |
+| `common/scale-display.yaml` | l'écran, retiré pour la version sans écran |
+| `scale-micro.yaml`, `scale-grow.yaml`… | un par balance : nom, nom affiché, densité, antenne, clé API |
+| `secrets.yaml.example` | à copier en `secrets.yaml`, puis remplir `wifi_ssid`, `wifi_password` et une clé API par balance |
+
+Compiler et flasher avec ESPHome, la première fois par l'USB-C, ensuite par le WiFi.
+
+<Aside type="caution" title="Antenne">
+`antenne: ALWAYS_OFF` utilise l'antenne céramique interne du XIAO. Mettre `ALWAYS_ON` **seulement
+avec une antenne u.FL branchée**, jamais sans. Si le signal est faible (le XIAO est sous un capot
+en plastique, à quelques mm d'une étagère en acier), coller une antenne u.FL adhésive dans le capot.
+</Aside>
+
+**Étalonnage depuis Home Assistant, sans reflasher** : le zéro, la pente, la tare et la densité
+sont des réglages gardés en mémoire, écrits par trois boutons.
+
+<Steps>
+
+1. **Faire le zéro** — plateau vide, tuyau d'aspiration en place.
+2. Saisir une **masse étalon** (un bidon d'eau pesé sur une balance de cuisine, 3 à 5 kg),
+   **valider par Entrée**, puis appuyer sur **Étalonner** avec cette masse sur le plateau.
+3. **Tarer bidon vide** — bidon vide sur le plateau (facultatif).
+4. Saisir la **densité** du liquide en g/L.
+
+</Steps>
+
+Attendre environ 15 s que la lecture se stabilise avant chaque bouton.
+
+**Des sorties qui ne mentent pas**
+
+| Situation | Home Assistant | Écran |
+|---|---|---|
+| Balance pas encore étalonnée | masse **inconnue** | *Non étalonnée* |
+| Bidon retiré | volume **inconnu**, jamais « 0 L » | *Bidon retiré* |
+| Convertisseur figé | tout **inconnu** après 60 s, redémarrage seul après 2 min | *Capteur muet* |
+
+<Aside type="caution">Après une mise à jour du firmware par WiFi, laisser la balance branchée
+**2 minutes**, sinon elle revient à l'ancienne version.</Aside>
+
+<CardGrid>
+	<LinkCard title="Modèles 3D sur GitHub" description="Sources SolidCraft, 3MF et STEP de la balance à écran" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/models/scale-display" />
+	<LinkCard title="Firmware sur GitHub" description="ESPHome : fichiers communs, un fichier par balance, exemple de secrets" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/firmware" />
+</CardGrid>
+
+## Version sans écran (v11)
+
+La première version : même socle, même cellule et même électronique, sans l'écran. Le volume se
+lit seulement dans Home Assistant.
+
+| Différence | v11, sans écran |
+|---|---|
+| Forme | socle rectangulaire, capot clipsé sur tout le tour ; empreinte du bidon 190 × 130 mm |
+| USB-C | au ras de la paroi, sur le côté gauche |
+| Plateau | avec un **tapis nervuré en TPU** : le bidon ne glisse pas, le rebord le garde centré |
+| Fixation par vis | quatre trous fraisés Ø 4,5 mm dans le fond, entraxe 100 × 70 mm |
+| Firmware | le fichier de la balance sans le paquet `common/scale-display.yaml` |
+
+| Impression | Réglage |
+|---|---|
+| Pièces en ASA | comme plus haut : 0,2 mm, 4 périmètres, gyroïde 40 %, cale à 100 %, sans supports ; le verrou du XIAO **sur la tranche**, tel qu'exporté |
+| Tapis en TPU | TPU 95A, 3 périmètres, 3 couches dessus et dessous, gyroïde 20 %, lentement ; peau sur le plateau, nervures en haut. Il se pose dans le plateau **nervures en bas** |
+| Pièces test | rail de la cellule, support du XIAO, clips du NAU7802, logement d'aimant |
+
+Montage comme plus haut, sans les étapes 3 (nappe) et 6 (écran) ; l'USB-C entre dans le trou du côté.
+
+<CardGrid>
+	<LinkCard title="v11 sur Printables" description="Fichiers prêts à imprimer de la balance sans écran" href="https://www.printables.com/model/1870719-smart-scale-for-5-l-jugs-tal220-nau7802-xiao-esp32" />
+	<LinkCard title="Sources de la v11 sur GitHub" description="Sources SolidCraft, 3MF et STEP" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/models/scales" />
+</CardGrid>
+
+## État du projet
+
+| Élément | État |
+|---|---|
+| Balance à écran | imprimée, en service sous le bidon Micro |
+| Firmware avec écran | sur les cinq balances |
+| Étalonnage | premier prototype : 2 985 g posés, 2 985,5 g lus ; les cinq sont à étalonner en place |
+
+**Pistes** : comparer ce que la pompe croit avoir dosé et ce qui est vraiment sorti du bidon,
+alerte « bidon presque vide », version sur batterie.
+
+## Licences
+
+- **Modèle 3D** : Open Community License v1.1 + GAtt (attribution) — imprimer, modifier et
+  utiliser pour soi, oui ; vendre des impressions ou des kits, sur demande.
+- **Firmware** : MIT.

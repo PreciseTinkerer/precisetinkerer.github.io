@@ -1,0 +1,93 @@
+---
+title: Homemade hydroponics
+description: An automated hydroponic system, documented from A to Z — 3D-printed parts, electronics, ESPHome firmware and Home Assistant.
+template: doc
+tableOfContents: false
+hero:
+  title: Homemade hydroponics
+  tagline: Soil-free vegetables, grown outdoors. Probes measure the water, pumps dose the nutrients, Home Assistant ties it all together. Printable parts, diagrams and code, all open.
+  actions:
+    - text: Understand the system
+      link: /concepts/systeme/
+      icon: right-arrow
+    - text: See the projects
+      link: '#projects'
+      icon: down-arrow
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
+import imgBalances from '../../assets/photos/balance-ecran.jpg';
+import imgMesure from '../../assets/photos/boite-mesure.jpg';
+import imgSondes from '../../assets/support-sondes/ensemble.png';
+import imgDoseur from '../../assets/photos/doseur-en-service.jpg';
+import imgCarte from '../../assets/carte-reservoir/carte-iso.png';
+import imgRecolte from '../../assets/photos/recolte.jpg';
+import imgPlan from '../../assets/plan-cultures/carte-en.png';
+import imgTours from '../../assets/tours/carte.png';
+import imgTunnel from '../../assets/tunnel-v2/carte.png';
+import imgVannes from '../../assets/boite-vannes/carte.png';
+import { Image } from 'astro:assets';
+import imgPotimarron from '../../assets/photos/fleur-courge-abeille.jpg';
+import CarteProjet from '../../components/CarteProjet.astro';
+import Lien from '../../components/Lien.astro';
+
+## The idea
+
+<div class="principe">
+<div>
+
+Four independent circuits feed four families of crops — light leafy, brassicas, fruiting crops,
+roots —, each with its own recipe. A single set of probes **measures** each reservoir in turn;
+nutrients are **weighed and dosed** right where the measuring happens; water is **topped up
+automatically**, with a lock against leaks. Home Assistant ties it all together and sends alerts
+to the phone. Version shown: the 2027 season, under construction.
+
+</div>
+<figure>
+	<Image src={imgPotimarron} width={480} alt="Open squash flower with bees inside, 2026 season" />
+	<figcaption>Squash flower, 2026 season</figcaption>
+</figure>
+</div>
+
+## Projects
+
+Each project has its own page: what it's for, how it works, the parts to print, the wiring and
+the firmware.
+
+<p class="legende-etats not-content"><span class="construit">In use</span><span class="construction">In progress</span><span class="concu">Planned</span><span class="archive">No longer current</span></p>
+
+### Current system
+
+<div class="grille-projets">
+	<CarteProjet titre="The 2027 system" href="/concepts/systeme/" etat="In progress" ton="prepa" image={imgRecolte} alt="A harvest from the 2026 season on the table: lettuce, courgettes, white onions and more">Four circuits, a measuring loop, dosing: how the parts fit together, in one diagram.</CarteProjet>
+	<CarteProjet titre="2027 growing plan" href="/concepts/plan-cultures-2027/" etat="Planned" ton="info" image={imgPlan} alt="Circuit A calendar: lettuce waves follow each other in the same holes, March to November">What grows in each circuit in 2027, and when: sowing, planting out, harvest. Calendar by growing spot and a monthly diary.</CarteProjet>
+	<CarteProjet titre="Nutrient jug scales" href="/projets/balances/" etat="In use" ton="ok" image={imgBalances} alt="White ASA printed scale, e-paper screen showing 2.04 L">A WiFi scale with a display under each nutrient jug. 3D view, wiring, firmware.</CarteProjet>
+	<CarteProjet titre="Atlas Scientific measuring box" href="/projets/boite-mesure/" etat="In use" ton="ok" image={imgMesure} alt="Atlas Scientific measuring box, open">Lab-grade pH, EC and temperature, read by an ESPHome board. 3D view, wiring, calibration.</CarteProjet>
+	<CarteProjet titre="Probe storage stand" href="/projets/support-sondes/" etat="In use" ton="ok" image={imgSondes} alt="Probe storage stand, 3D view">Winter storage for the pH, oxygen, EC and temperature probes, cables wound. 3D view, section, storage.</CarteProjet>
+	<CarteProjet titre="Nutrient doser" href="/projets/doseur/" etat="In use" ton="ok" image={imgDoseur} alt="Nutrient doser box in service">Five peristaltic pumps, in the order Micro → Calcium → Grow → Bloom → pH Down. 3D view, wiring, calibration.</CarteProjet>
+	<CarteProjet titre="Reservoir board" href="/projets/carte-reservoir/" etat="In progress" ton="prepa" image={imgCarte} alt="Reservoir board, KiCad render">Custom board per drum: water height from pressure, safety levels, pump and valve. Not ordered yet.</CarteProjet>
+	<CarteProjet titre="Towers v2" href="/projets/tours/" etat="Planned" ton="info" image={imgTours} alt="Tower v2 in 3D, close up: pocket pots and baskets, held against a batten">Rotating vertical towers watered by drippers. 3D view, water flow, assembly.</CarteProjet>
+	<CarteProjet titre="Tunnel v2" href="/projets/tunnel-v2/" etat="Planned" ton="info" image={imgTunnel} alt="Tunnel v2 in 3D: timber frame, netting, rows of buckets and towers at the end">Twenty-four buckets in four rows, three aisles, a stronger frame and four towers at the end. 3D view.</CarteProjet>
+	<CarteProjet titre="Valve box" href="/projets/boite-vannes/" etat="Planned" ton="info" image={imgVannes} alt="Valve box in 3D: white case and twelve green valves">Twelve motorised valves to choose which water flows past the probes. 3D view, wiring, precautions.</CarteProjet>
+</div>
+
+### No longer current
+
+The 2026 season versions, replaced by the current system.
+
+<ul class="liste-archives not-content">
+	<li><Lien href="/projets/tunnel-2026/">2026 tunnel</Lien>: ten Dutch buckets under a wooden frame, squash on the mesh.</li>
+	<li><Lien href="/projets/tour-autonome/">Standalone tower</Lien>: a single tower with its own tank, pump and aeration.</li>
+	<li><Lien href="/concepts/installation-2026/">The 2026 setup</Lien>: what actually ran this season.</li>
+</ul>
+
+## All open
+
+<CardGrid>
+	<Card title="3D parts" icon="puzzle">On [Printables](https://www.printables.com/@PreciseTinkerer_4917/models), with test pieces and print settings. Open Community License v1.1 + attribution.</Card>
+	<Card title="Code and electronics" icon="github">ESPHome firmware, KiCad board and 3D model sources on [GitHub](https://github.com/PreciseTinkerer/hydroponie). Code under the MIT licence.</Card>
+</CardGrid>
+
+<Aside type="caution">Water, pumps and electricity don't mix well: each page points out what
+can overflow, stay switched on or damage the hardware.</Aside>

@@ -1,0 +1,160 @@
+---
+title: Reservoir board
+description: A custom board per drum — water height from the pressure at the bottom, safety levels, temperature, pump and valve control, e-paper display.
+sidebar:
+  order: 8
+---
+
+import { Aside, Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import Vue3D from '../../../components/Vue3D.astro';
+import Schema from '../../../components/Schema.astro';
+import iso from '../../../assets/carte-reservoir/carte-iso.png';
+import dessus from '../../../assets/carte-reservoir/carte-dessus.png';
+
+<Badge text="In progress" variant="caution" /> <Badge text="Routed, not ordered yet" variant="tip" />
+
+## What it is for
+
+Each drum in the [system](/concepts/systeme/) has its own board. It measures the **water
+height**, watches two **safety levels** (low and high), reads the **temperature**, drives the
+drum's **pump** and **valve**, and shows the essentials on a small **e-paper display**. Everything
+goes to Home Assistant over WiFi, with ESPHome.
+
+<Image src={iso} alt="3D render of the reservoir board: 90 × 50 mm green board, ESP32-C6 module at the back edge with its antenna overhanging, seven white sockets along the front edge, USB-C on the right" />
+
+A custom board: a single circuit, **made and assembled by JLCPCB**, instead of a set of modules and
+hand-soldered wires.
+
+## What it measures
+
+| Measurement | Sensor |
+|---|---|
+| **Water height** | submersible **4-20 mA** pressure probe, 0 to 1 m, lying at the bottom of the drum |
+| **Low level** and **high level** | two **XKC-Y25-V** capacitive sensors, stuck to the outside wall, no contact with the water |
+| **Temperature** | **DS18B20** probe in a stainless tube |
+| Supply voltage | the 24 V, through a divider |
+| Pump and valve current | through the switches that drive them |
+
+**Height from pressure**: at the bottom, each centimetre of water adds 1 hPa. The probe measures
+that pressure against the air, through an **air tube** inside its cable.
+
+<Aside type="caution">
+The end of the **air tube** must stay **open and dry**, never pinched under a terminal screw.
+Blocked, a 1 hPa change in the weather reads as 1 cm of water more or less.
+</Aside>
+
+## Safety first
+
+- **Fail-safe level sensors**: in normal state both inputs are low. An unplugged sensor or a cut
+  cable gives an **alarm**, impossible to mistake for "all fine".
+- **Probe out of range** (below 3.6 mA or above 21 mA): the height becomes **unknown**, never
+  "0 cm".
+- **Top-up lock**: with the high level in alarm or unknown, the top-up valve closes, any opening
+  is refused, and it **never reopens by itself**.
+- **Pump and valve outputs** through two **BTT6050** smart high-side switches: current measured,
+  built-in current limiting and over-temperature shutdown.
+- **No fuse** on the board: it runs from a dedicated 24 V supply of 5 A at most, short-circuit
+  protected. A faulty board is replaced as a whole.
+
+## The board
+
+<Image src={dessus} alt="Board seen from above: along the front edge, from left to right, sockets 24 V, VALVE, PUMP, PROBE, HIGH, LOW, TEMP; RESET and BOOT buttons, display socket, USB-C" />
+
+| Block | Parts |
+|---|---|
+| Microcontroller | **ESP32-C6-MINI-1**; its antenna overhangs the board to stay away from copper |
+| Power | 24 V → 3.3 V by an **LMR16006** buck regulator; 12 V by a zener for the level sensors; reverse-polarity and surge protection |
+| Outputs | 2 × **BTT6050-1ERA**, 24 V / 3 A each: pump and valve |
+| Sockets | **JST VH** for 24 V, pump and valve; **JST XH** with the exact pin count for each sensor |
+| Display | **WeAct 2.13"** e-paper, the one of the [scales](/projets/balances/), in the lid |
+| USB-C | to flash the firmware, without the 24 V |
+
+- **90 × 50 mm, 4 layers** (two inner ground planes), 97 parts, all placed by JLC.
+- **Hand-routed**, no autorouter. Electrical and manufacturing checks at zero defects, several
+  full reviews.
+- About **$125 for five assembled boards**, shipping excluded (November 2026 prices). Parts come
+  from JLC's stock, preferring those without a loading fee.
+
+Sockets, from left to right, by their silkscreen labels:
+
+| Socket | Type |
+|---|---|
+| 24 V · VALVE · PUMP | JST VH, 2 pins |
+| PROBE (4-20 mA pressure probe) | JST XH, 2 pins |
+| HIGH · LOW (level sensors) | JST XH, 4 pins |
+| TEMP (temperature probe) | JST XH, 3 pins |
+
+<Aside type="caution" title="Before plugging in">
+- The **24 V, valve and pump sockets are identical**: swap the 24 V supply and the pump, and the
+  pump runs non-stop. **Label** every cable and socket.
+- A narrow XH plug **fits askew** into a wider socket: the temperature probe (3 pins) pushed into a
+  level-sensor socket (4 pins) gets 12 V on its data line.
+- **Plug the 24 V in with the supply off**: hot-plugged, the rail briefly rises up to 48 V.
+</Aside>
+
+## The box
+
+Turn the box around, tick "Exploded" to lift the lid and its display; a **section** shows the board
+on its posts.
+
+<Vue3D
+	dossier="carte-reservoir"
+	lang="en"
+	hauteur="30rem"
+	pieces={[
+		{ fichier: 'corps.3mf', nom: 'Body', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'couvercle.3mf', nom: 'Lid', matiere: 'asa-signal-white', aretes: true, eclate: 40 },
+		{ fichier: 'ecran.3mf', nom: 'E-paper display', couleur: '#2b2b2b', eclate: 40 },
+		{ fichier: 'carte_circuit.3mf', nom: 'Board', couleur: '#2a4a35', ouvert: true },
+		{ fichier: 'carte_serigraphie.3mf', nom: 'Silkscreen', couleur: '#f2f2f2', ouvert: true },
+		{ fichier: 'carte_pastilles.3mf', nom: 'Pads', couleur: '#c9a647', metal: true, ouvert: true },
+		{ fichier: 'carte_composants.3mf', nom: 'Components', couleur: '#26282b', ouvert: true },
+		{ fichier: 'blocs.3mf', nom: 'Inductor and MOSFET', couleur: '#26282b' },
+		{ fichier: 'carte_metal.3mf', nom: 'Pins and shield', couleur: '#a7adb3', metal: true, ouvert: true },
+		{ fichier: 'carte_connecteurs.3mf', nom: 'JST sockets', couleur: '#ece9df', ouvert: true },
+		{ fichier: 'aimants.3mf', nom: 'Magnets', couleur: '#c4c9d0', metal: true },
+	]}
+/>
+
+- **95.7 × 61.1 × 27.5 mm**, 1.5 mm walls. The sockets sit flush in the front face, their names
+  engraved below.
+- Board **screwed onto three posts** (M2.6 × 6 self-tapping screws), display in the lid, three
+  magnets in the bottom.
+- **Diagonal fit**: the sockets overhang the board and enter the wall. Lay the board on its posts
+  slightly to the left and back, then push it diagonally, right and forward: the chamfered
+  cut-outs guide it.
+
+| Printing | Setting |
+|---|---|
+| Material | ASA |
+| Supports | above the socket cut-outs |
+
+## Schematic
+
+<Schema fichier="carte-reservoir-schema" pdf="carte-reservoir-schema" lang="en" alt="KiCad schematic of the reservoir board: 24 V input, USB-C, ESP32-C6, measurements, 4-20 mA probe, level sensors, temperature probe, display, valve and pump outputs" />
+
+Schematic and board are made with **KiCad 9**, generated by Python
+scripts: you edit the script, never the drawing by hand, and a check confirms that no connection has
+changed.
+
+## Project status
+
+| Item | Status |
+|---|---|
+| Schematic, board, JLC manufacturing files | **ready**, checked and reviewed |
+| Bench measurements before ordering | **to do**: level-sensor current at 12 V, pump start-up peak |
+| JLC order | **not yet** |
+| Box | designed and checked, **not printed yet** |
+| Firmware | **to write**; the pin mapping is validated by an ESPHome build |
+
+<CardGrid>
+	<LinkCard title="The system" description="The four drums and what each board watches there" href="/concepts/systeme/" />
+	<LinkCard title="Source code and KiCad files" description="KiCad 9 project, JLCPCB fabrication files and scripts; enclosure in models/reservoir-board-box" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/kicad/reservoir-board" />
+</CardGrid>
+
+## Licenses
+
+- **Schematic and board**: CERN-OHL-S v2.
+- **Box**: Open Community License v1.1 + GAtt (attribution).
+- **Firmware**: MIT.

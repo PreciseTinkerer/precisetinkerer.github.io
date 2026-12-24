@@ -1,0 +1,6 @@
+---
+/** Lien dans le texte : du texte simple dans le site public si la page visée n'y est pas encore. */
+import { enLigne } from '../data/publication';
+const { href } = Astro.props as { href: string };
+---
+{enLigne(href) ? <a href={href}><slot /></a> : <span><slot /></span>}

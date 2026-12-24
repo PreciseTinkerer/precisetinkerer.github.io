@@ -1,0 +1,93 @@
+---
+title: Hydroponie faite maison
+description: Un système hydroponique automatisé, documenté de A à Z — pièces imprimées en 3D, électronique, firmware ESPHome et Home Assistant.
+template: doc
+tableOfContents: false
+hero:
+  title: Hydroponie faite maison
+  tagline: Des légumes sans terre, en plein air. Des sondes mesurent l’eau, des pompes dosent les nutriments, Home Assistant relie le tout. Pièces imprimables, schémas et code ouverts.
+  actions:
+    - text: Comprendre le système
+      link: /fr/concepts/systeme/
+      icon: right-arrow
+    - text: Voir les projets
+      link: '#projets'
+      icon: down-arrow
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
+import imgBalances from '../../../assets/photos/balance-ecran.jpg';
+import imgMesure from '../../../assets/photos/boite-mesure.jpg';
+import imgSondes from '../../../assets/support-sondes/ensemble.png';
+import imgDoseur from '../../../assets/photos/doseur-en-service.jpg';
+import imgCarte from '../../../assets/carte-reservoir/carte-iso.png';
+import imgRecolte from '../../../assets/photos/recolte.jpg';
+import imgPlan from '../../../assets/plan-cultures/carte.png';
+import imgTours from '../../../assets/tours/carte.png';
+import imgTunnel from '../../../assets/tunnel-v2/carte.png';
+import imgVannes from '../../../assets/boite-vannes/carte.png';
+import { Image } from 'astro:assets';
+import imgPotimarron from '../../../assets/photos/fleur-courge-abeille.jpg';
+import CarteProjet from '../../../components/CarteProjet.astro';
+import Lien from '../../../components/Lien.astro';
+
+## Le principe
+
+<div class="principe">
+<div>
+
+Quatre circuits indépendants nourrissent quatre familles de cultures — feuillage léger,
+choux, légumes fruits, racines —, chacune avec sa recette. Un seul jeu de sondes
+**mesure** tour à tour chaque réservoir ; les nutriments sont **pesés et dosés** directement là où
+l'on mesure ; l'eau est **ajoutée toute seule**, avec un verrou contre les fuites. Home Assistant
+relie le tout et prévient sur le téléphone. Version présentée : la saison 2027, en construction.
+
+</div>
+<figure>
+	<Image src={imgPotimarron} width={480} alt="Fleur de courge ouverte, des abeilles au cœur, saison 2026" />
+	<figcaption>Fleur de courge, saison 2026</figcaption>
+</figure>
+</div>
+
+## Projets
+
+Chaque projet a sa fiche : à quoi il sert, comment il marche, les pièces à imprimer, le câblage
+et le firmware.
+
+<p class="legende-etats not-content"><span class="construit">En service</span><span class="construction">En cours</span><span class="concu">Sur plans</span><span class="archive">Plus d'actualité</span></p>
+
+### Système actuel
+
+<div class="grille-projets">
+	<CarteProjet titre="Le système 2027" href="/fr/concepts/systeme/" etat="En cours" ton="prepa" image={imgRecolte} alt="Une récolte de la saison 2026 sur la table : salade, courgettes, oignons blancs et autres">Quatre circuits, une boucle de mesure, le dosage : comment les pièces s'emboîtent, en un schéma.</CarteProjet>
+	<CarteProjet titre="Plan de cultures 2027" href="/fr/concepts/plan-cultures-2027/" etat="Sur plans" ton="info" image={imgPlan} alt="Calendrier du circuit A : les vagues de salades se suivent dans les mêmes trous, de mars à novembre">Ce qui pousse dans chaque circuit en 2027, et quand : semis, mise en place, récolte. Calendrier par emplacement et agenda du mois.</CarteProjet>
+	<CarteProjet titre="Balances des bidons" href="/fr/projets/balances/" etat="En service" ton="ok" image={imgBalances} alt="Balance imprimée en ASA blanc, écran e-paper qui affiche 2,04 L">Une balance WiFi à écran sous chaque bidon de nutriments. Vue 3D, câblage, firmware.</CarteProjet>
+	<CarteProjet titre="Boîte de mesure Atlas Scientific" href="/fr/projets/boite-mesure/" etat="En service" ton="ok" image={imgMesure} alt="Boîte de mesure Atlas Scientific ouverte">pH, EC et température de laboratoire, lus par une carte ESPHome. Vue 3D, câblage, étalonnage.</CarteProjet>
+	<CarteProjet titre="Support des sondes" href="/fr/projets/support-sondes/" etat="En service" ton="ok" image={imgSondes} alt="Support d'hivernage des sondes, vue 3D">Hiverne les sondes pH, oxygène, EC et température, câbles enroulés. Vue 3D, coupe, conservation.</CarteProjet>
+	<CarteProjet titre="Doseur de nutriments" href="/fr/projets/doseur/" etat="En service" ton="ok" image={imgDoseur} alt="Boîte du doseur de nutriments en service">Cinq pompes péristaltiques, dans l'ordre Micro → Calcium → Grow → Bloom → pH Down. Vue 3D, câblage, étalonnage.</CarteProjet>
+	<CarteProjet titre="Carte réservoir" href="/fr/projets/carte-reservoir/" etat="En cours" ton="prepa" image={imgCarte} alt="Carte réservoir, rendu KiCad">Carte sur mesure par fût : hauteur d'eau par la pression, niveaux de sécurité, pompe et vanne. Pas encore commandée.</CarteProjet>
+	<CarteProjet titre="Tours v2" href="/fr/projets/tours/" etat="Sur plans" ton="info" image={imgTours} alt="Tour v2 en vue 3D, de près : pots à poches et paniers, tenue contre une latte">Tours verticales tournantes, arrosées par goutteurs. Vue 3D, écoulement, montage.</CarteProjet>
+	<CarteProjet titre="Tunnel v2" href="/fr/projets/tunnel-v2/" etat="Sur plans" ton="info" image={imgTunnel} alt="Tunnel v2 en vue 3D : ossature en bois, filet, rangées de seaux et tours au bout">Vingt-quatre buckets en quatre rangées, trois allées, ossature renforcée et quatre tours au bout. Vue 3D.</CarteProjet>
+	<CarteProjet titre="Boîte de vannes" href="/fr/projets/boite-vannes/" etat="Sur plans" ton="info" image={imgVannes} alt="Boîte de vannes en vue 3D : boîtier blanc et douze vannes vertes">Douze vannes motorisées pour choisir quelle eau passe devant les sondes. Vue 3D, câblage, précautions.</CarteProjet>
+</div>
+
+### Plus d'actualité
+
+Les versions de la saison 2026, remplacées par le système actuel.
+
+<ul class="liste-archives not-content">
+	<li><Lien href="/fr/projets/tunnel-2026/">Tunnel 2026</Lien> : dix Dutch buckets sous une ossature en bois, les courges sur le grillage.</li>
+	<li><Lien href="/fr/projets/tour-autonome/">Tour autonome</Lien> : une tour seule, avec son bac, sa pompe et son aération.</li>
+	<li><Lien href="/fr/concepts/installation-2026/">L'installation 2026</Lien> : ce qui a vraiment tourné cette saison.</li>
+</ul>
+
+## Tout est ouvert
+
+<CardGrid>
+	<Card title="Pièces 3D" icon="puzzle">Sur [Printables](https://www.printables.com/@PreciseTinkerer_4917/models), avec pièces test et réglages d'impression. Licence Open Community v1.1 + attribution.</Card>
+	<Card title="Code et électronique" icon="github">Firmware ESPHome, carte KiCad et sources des modèles 3D sur [GitHub](https://github.com/PreciseTinkerer/hydroponie). Code sous licence MIT.</Card>
+</CardGrid>
+
+<Aside type="caution">Eau, pompes et électricité ne font pas bon ménage : chaque fiche signale
+ce qui peut déborder, rester allumé ou abîmer le matériel.</Aside>

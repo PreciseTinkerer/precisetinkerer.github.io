@@ -1,0 +1,183 @@
+---
+title: Boîte de mesure Atlas Scientific
+description: pH, conductivité et température de qualité laboratoire, lus par une carte ESPHome dans une boîte imprimée sans vis.
+sidebar:
+  order: 2
+---
+
+import { Aside, Badge, LinkCard, CardGrid, Steps } from '@astrojs/starlight/components';
+import Vue3D from '../../../../components/Vue3D.astro';
+import Schema from '../../../../components/Schema.astro';
+import { Image } from 'astro:assets';
+import photo from '../../../../assets/photos/boite-mesure.jpg';
+import ouverte from '../../../../assets/boite-mesure/ouverte.png';
+import face from '../../../../assets/boite-mesure/face.png';
+
+<Badge text="En service" variant="success" /> <Badge text="Version v4" variant="tip" />
+
+## À quoi ça sert
+
+Une solution nutritive se pilote avec deux chiffres : le **pH** et l'**EC** (conductivité, donc
+quantité de nutriments). Les testeurs de poche dérivent et se lisent à la main. Ici, des
+**sondes de laboratoire Atlas Scientific** mesurent en continu, et une petite carte WiFi envoie
+les valeurs à Home Assistant, compensées en température.
+
+<Image src={photo} alt="Boîte de mesure imprimée en blanc, quatre prises SMA sur la tranche, sondes branchées" />
+
+## Comment ça marche
+
+| Élément | Rôle |
+|---|---|
+| Atlas **i4 InterLink** | carte porte-circuits : 3 emplacements **isolés** + 1 non isolé, 4 prises SMA |
+| **EZO-pH** (adresse I2C 99) | lit la sonde pH |
+| **EZO-EC** (100) | lit la sonde de conductivité K 1.0 |
+| **EZO-RTD** (102) | lit la sonde de température PT-1000 |
+| Seeed **XIAO ESP32-C6** | interroge les trois circuits et envoie les mesures en WiFi |
+| Câble USB-C 5 V | seule alimentation |
+
+**Pourquoi des emplacements isolés ?** Deux sondes plongées dans la même eau sont reliées
+électriquement par cette eau : sans isolation, elles se perturbent l'une l'autre. Les trois
+circuits sont donc dans les trois emplacements isolés.
+
+**Compensation en température.** Une même solution donne des EC qui diffèrent de près de 20 %
+entre 15 et 25 °C. Les circuits supposent 25 °C tant qu'on ne leur dit rien, et **oublient la
+température à chaque coupure**. Le firmware leur envoie donc la mesure de la sonde PT-1000 toutes
+les 30 s, et relit la valeur réellement stockée dans chaque circuit pour le vérifier : un 25,0
+figé trahit une compensation qui n'arrive pas.
+
+## Pièces imprimées
+
+Tourne la boîte, coche « Éclaté » pour écarter le couvercle et voir l'i4 debout dans le corps.
+
+<Vue3D
+	dossier="boite-mesure"
+	hauteur="30rem"
+	pieces={[
+		{ fichier: 'corps.3mf', nom: 'Corps', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'lettres.3mf', nom: 'Noms des sondes', matiere: 'asa-signal-white' },
+		{ fichier: 'couvercle.3mf', nom: 'Couvercle', matiere: 'asa-signal-white', aretes: true, eclate: [-45, 0, 0] },
+		{ fichier: 'verrou.3mf', nom: 'Verrou du XIAO', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'i4.3mf', nom: 'i4 InterLink', couleur: '#2f7a4a' },
+		{ fichier: 'ezo_ec.3mf', nom: 'EZO-EC', couleur: '#5b8fd6' },
+		{ fichier: 'ezo_ph.3mf', nom: 'EZO-pH', couleur: '#c2577a' },
+		{ fichier: 'ezo_rtd.3mf', nom: 'EZO-RTD', couleur: '#d6b45b' },
+		{ fichier: 'i2c.3mf', nom: 'Connecteur I2C', couleur: '#30343a' },
+		{ fichier: 'xiao.3mf', nom: 'XIAO', couleur: '#2f55c8' },
+	]}
+/>
+
+<LinkCard title="Télécharger sur Printables" description="Fichiers 3MF prêts à imprimer, STEP" href="https://www.printables.com/model/1879428-atlas-scientific-i4-interlink-enclosure-ph-ec-rtd" />
+
+**Les points de conception qui comptent**
+
+- **23 × 81 × 134 mm, aucune vis à l'intérieur.** L'i4 est posé debout sur quatre **pions à
+  côtes** qui serrent dans ses trous, et le couvercle le plaque en place.
+- **Quatre prises SMA en colonne** sur la tranche avant, avec le nom de chaque sonde gravé
+  au-dessus : impossible d'inverser deux câbles.
+- **Le XIAO est tenu par le verrou** des [balances](/fr/projets/balances/), prise USB-C à l'arrière.
+- **Couvercle clipsé**, aimants ou deux vis sous la boîte.
+
+<CardGrid>
+	<Image src={ouverte} alt="Boîte ouverte, couvercle retiré : l'i4 et ses trois circuits EZO debout dans le corps" />
+	<Image src={face} alt="Tranche avant : quatre prises SMA et les noms EC, pH, Temp, Libre gravés au-dessus" />
+</CardGrid>
+
+Il a fallu **quatre versions** pour y arriver :
+
+| Version | Problème rencontré à l'impression |
+|---|---|
+| v2 | les clips de l'i4 cassaient : imprimés debout, ils pliaient en décollant les couches. Le XIAO n'entrait pas : ses boutons, absents du modèle 3D du fabricant, butaient sur la paroi |
+| v3 | les fils soudés sur le XIAO s'écrasaient sous le verrou ; la prise USB-C dépassait |
+| **v4** | verrou surélevé de 3 mm, prise en retrait de 0,5 mm, pions à côtes au lieu des clips |
+
+| Impression | Réglage |
+|---|---|
+| Matière | ASA (PETG en intérieur) |
+| Couches | 0,2 mm, 4 périmètres, remplissage gyroïde 40 % |
+| Supports | aucun, pièces dans l'orientation du fichier |
+| Noms des sondes | pièce séparée dans le fichier du corps : une couleur, ou une seconde couleur sur une imprimante multi-filament |
+
+## Électronique
+
+| Pièce | Quantité |
+|---|---|
+| Atlas Scientific i4 InterLink | 1 |
+| Circuits EZO-pH, EZO-EC, EZO-RTD | 1 de chaque |
+| Sondes pH, conductivité K 1.0, température PT-1000 (connecteur SMA) | 1 de chaque |
+| Seeed XIAO ESP32-C6 | 1 |
+| Aimants néodyme 19 × 9 × 4,6 mm, ou 2 vis fraisées Ø 4 | 3 |
+| Câble USB-C et chargeur 5 V, 1 A suffit | 1 |
+
+<Schema fichier="boite-mesure-cablage" alt="Schéma de câblage : sondes vers les prises SMA de l'i4, circuits EZO dans les emplacements isolés, XIAO relié à l'i4 par quatre fils" />
+
+| XIAO | i4 InterLink |
+|---|---|
+| 3V3 | VCC |
+| GND | GND |
+| D4 (GPIO22) | SDA |
+| D5 (GPIO23) | SCL |
+
+**Quatre fils, c'est tout** : les résistances de tirage de l'I2C sont déjà sur l'i4. Consommation
+d'environ 300 mA, 500 mA en pointe, ce que le régulateur du XIAO fournit sans peine.
+
+<Aside type="caution">
+- Circuits EZO dans les trois emplacements isolés : **EC, pH, RTD**, de bas en haut.
+- Les circuits EZO sortent d'usine en **liaison série** : il faut les **basculer en I2C** avant
+  de les monter, en pontant une broche propre à chaque circuit (voir sa fiche technique).
+- La broche 5V du XIAO est une **entrée** : jamais l'USB et une alimentation 5 V externe en même
+  temps.
+- Ne te fie pas aux couleurs des fils, vérifie chaque liaison : sur ce montage, le fil rouge est
+  la **masse**.
+</Aside>
+
+## Firmware
+
+Firmware **ESPHome**. Tout l'étalonnage se fait depuis Home Assistant, avec des boutons, **sans
+reflasher** : pH en 3 points, EC à sec puis en 2 points, température en 1 point. Les valeurs des
+solutions étalons sont des réglages modifiables ; chaque bouton relit l'état du circuit 2 s après
+avoir agi, pour qu'on voie que la commande est passée.
+
+| Fichier, dans [firmware/](https://github.com/PreciseTinkerer/hydroponie/tree/main/firmware) | Contenu |
+|---|---|
+| `atlas-probes.yaml` | tout le firmware : circuits EZO, compensation de température, boutons d'étalonnage |
+| `secrets.yaml.example` | à copier en `secrets.yaml`, puis remplir `wifi_ssid`, `wifi_password`, `api_encryption_key` |
+
+Compiler et flasher avec ESPHome, la première fois par l'USB-C, ensuite par le WiFi. Laisser
+**GPIO14** à l'état bas (antenne interne), sauf si une antenne u.FL est branchée.
+
+<Aside type="danger" title="Une sonde hors de l'eau ment">
+Sans sonde, ou sonde à l'air, l'EC tombe à **0** : facile à repérer, et affiché « hors eau »
+plutôt qu'en rouge. Mais une sonde pH à l'air affiche un nombre **parfaitement plausible** (4,09
+relevé un jour sur une table). Aucun test sur la valeur ne peut le détecter : Home Assistant
+garde donc **où trempent les sondes**, et n'attribue une mesure à un réservoir que si elles y
+sont vraiment.
+</Aside>
+
+**Bons à savoir**
+
+- Après le tampon pH 10, la sonde garde la mémoire de la solution plusieurs minutes : juger le
+  pH de l'eau du robinet au bout d'une vingtaine de minutes, sonde rincée.
+- Les étalons EC courants (12 880 et 80 000 µS/cm) sont loin de la plage d'une solution nutritive
+  (800 à 3 500 µS/cm). Un étalon à **1 413 µS/cm** encadre bien mieux la mesure.
+- L'EC est publiée en **µS/cm**, l'unité des sachets étalons et des fiches de nutriments.
+
+<CardGrid>
+	<LinkCard title="Modèles 3D sur GitHub" description="Sources SolidCraft, 3MF et STEP" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/models/measuring-box" />
+	<LinkCard title="Firmware sur GitHub" description="ESPHome : atlas-probes.yaml et exemple de secrets" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/firmware" />
+	<LinkCard title="Support des sondes" description="Range et protège les sondes entre deux saisons" href="/fr/projets/support-sondes/" />
+</CardGrid>
+
+## État du projet
+
+| Élément | État |
+|---|---|
+| Boîte v4 | imprimée, montée, en service |
+| Étalonnage | pH 3 points, EC 2 points, température 1 point |
+| Sondes | encore déplacées à la main d'un réservoir à l'autre |
+| 2027 | sondes montées dans la **colonne de mesure** commune ([le système](/fr/concepts/systeme/)), ajout d'un circuit **EZO-DO** pour l'oxygène dissous |
+
+## Licences
+
+- **Modèle 3D** : Open Community License v1.1 + GAtt (attribution) — imprimer, modifier et
+  utiliser pour soi, oui ; vendre des impressions ou des kits, sur demande.
+- **Firmware** : MIT.

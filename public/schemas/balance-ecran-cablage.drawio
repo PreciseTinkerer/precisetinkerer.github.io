@@ -1,0 +1,258 @@
+<mxfile host="drawio">
+  <diagram id="balance-ecran-cablage" name="Câblage balance à écran">
+    <mxGraphModel dx="1200" dy="820" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="900" background="#FFFFFF" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="titre" value="Balance bidon à écran (variante E1) — câblage (identique pour les balances à écran)" style="text;html=1;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="40" y="10" width="760" height="30" as="geometry"/>
+        </mxCell>
+        <mxCell id="soustitre" value="XIAO dessiné USB-C en haut, broches dans leur ordre physique. Grise = broche libre. Écran : broches rangées pour des fils droits, pas dans leur ordre sur le module." style="text;html=1;fontSize=12;align=left;verticalAlign=middle;fontColor=#757575;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="1100" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="chargeur" value="&lt;b&gt;Chargeur USB 5 V ≥ 3 A&lt;/b&gt;&lt;br&gt;multiport, 1 port par balance" style="rounded=1;whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFF8E1;strokeColor=#F9A825;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="830" y="70" width="200" height="50" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="tal" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=6;fillColor=#CFD8DC;strokeColor=#546E7A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="170" width="200" height="170" as="geometry"/>
+        </mxCell>
+        <mxCell id="tal_lbl" value="&lt;b&gt;Cellule TAL220&lt;/b&gt;&lt;br&gt;10 kg · 1,0 mV/V&lt;br&gt;&lt;font color=&quot;#546E7A&quot;&gt;câble 23 cm,&lt;br&gt;4 fils&lt;/font&gt;" style="text;html=1;whiteSpace=wrap;fontSize=12;align=left;verticalAlign=middle;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="52" y="200" width="125" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_r" value="Rouge" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#D32F2F;strokeColor=#B71C1C;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="184" y="196" width="56" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_k" value="Noir" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#212121;strokeColor=#000000;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="184" y="232" width="56" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_w" value="Blanc" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#757575;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="184" y="268" width="56" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="t_g" value="Vert" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#2E7D32;strokeColor=#1B5E20;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="184" y="304" width="56" height="24" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="nau" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#ECEFF1;strokeColor=#37474F;" vertex="1" parent="1">
+          <mxGeometry x="420" y="170" width="260" height="330" as="geometry"/>
+        </mxCell>
+        <mxCell id="nau_lbl" value="&lt;b&gt;Adafruit NAU7802&lt;/b&gt;&lt;br&gt;réf. 4538&lt;br&gt;ADC 24 bits&lt;br&gt;I²C &lt;b&gt;0x2A&lt;/b&gt;" style="text;html=1;whiteSpace=wrap;fontSize=12;align=center;verticalAlign=middle;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="482" y="196" width="136" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="nau_born" value="bornier" style="text;html=1;fontSize=10;fontStyle=2;align=left;verticalAlign=middle;fontColor=#546E7A;" vertex="1" parent="1">
+          <mxGeometry x="424" y="174" width="60" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="nau_qt" value="STEMMA QT" style="text;html=1;fontSize=10;fontStyle=2;align=right;verticalAlign=middle;fontColor=#546E7A;" vertex="1" parent="1">
+          <mxGeometry x="590" y="318" width="86" height="18" as="geometry"/>
+        </mxCell>
+        <mxCell id="nau_pu" value="pull-ups 10 kΩ&lt;br&gt;déjà sur la carte :&lt;br&gt;rien à ajouter" style="text;html=1;whiteSpace=wrap;fontSize=10;align=center;verticalAlign=middle;fontColor=#546E7A;" vertex="1" parent="1">
+          <mxGeometry x="482" y="404" width="130" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_ep" value="E+" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#37474F;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="420" y="196" width="56" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_em" value="E−" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#37474F;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="420" y="232" width="56" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_am" value="A−" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#37474F;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="420" y="268" width="56" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_ap" value="A+" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#37474F;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="420" y="304" width="56" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_sda" value="SDA" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#37474F;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="624" y="340" width="56" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_scl" value="SCL" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#37474F;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="624" y="376" width="56" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_vin" value="VIN" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#37474F;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="624" y="412" width="56" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_gnd" value="GND" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#37474F;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="624" y="448" width="56" height="24" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="xiao" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#E3F2FD;strokeColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="780" y="170" width="300" height="300" as="geometry"/>
+        </mxCell>
+        <mxCell id="xiao_usb" value="USB-C" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;fontStyle=1;fillColor=#9E9E9E;strokeColor=#616161;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="900" y="158" width="60" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="xiao_lbl" value="&lt;b&gt;Seeed XIAO&lt;br&gt;ESP32-C6&lt;/b&gt;&lt;br&gt;&lt;br&gt;&lt;font color=&quot;#E65100&quot;&gt;D4 = GPIO22 → &lt;b&gt;SDA&lt;/b&gt;&lt;br&gt;D5 = GPIO23 → &lt;b&gt;SCL&lt;/b&gt;&lt;br&gt;&lt;i&gt;brochage Seeed standard&lt;/i&gt;&lt;/font&gt;" style="text;html=1;whiteSpace=wrap;fontSize=12;align=center;verticalAlign=middle;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="856" y="226" width="148" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="xiao_ufl" value="u.FL (option)" style="rounded=1;whiteSpace=wrap;html=1;fontSize=10;dashed=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontColor=#1565C0;" vertex="1" parent="1">
+          <mxGeometry x="885" y="420" width="90" height="24" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="x_d0" value="D0" style="whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#BDBDBD;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="780" y="196" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_d1" value="D1" style="whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#BDBDBD;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="780" y="232" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_d2" value="D2" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#E1BEE7;strokeColor=#8E24AA;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="780" y="268" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_d3" value="D3" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFE0B2;strokeColor=#E65100;fontColor=#BF360C;" vertex="1" parent="1">
+          <mxGeometry x="780" y="304" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_d4" value="D4 · SDA" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#F5F5F5;strokeColor=#757575;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="780" y="340" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_d5" value="D5 · SCL" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFF59D;strokeColor=#F9A825;fontColor=#5D4037;" vertex="1" parent="1">
+          <mxGeometry x="780" y="376" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_d6" value="D6" style="whiteSpace=wrap;html=1;fontSize=11;fillColor=#FFFFFF;strokeColor=#BDBDBD;fontColor=#9E9E9E;" vertex="1" parent="1">
+          <mxGeometry x="780" y="412" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_5v" value="5V" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFCDD2;strokeColor=#D32F2F;fontColor=#B71C1C;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="196" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_gnd" value="GND" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#424242;strokeColor=#212121;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="232" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_3v3" value="3V3" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFCDD2;strokeColor=#D32F2F;fontColor=#B71C1C;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="268" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_d10" value="D10" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFF59D;strokeColor=#F9A825;fontColor=#5D4037;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="304" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_d9" value="D9" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#757575;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="340" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_d8" value="D8" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#C8E6C9;strokeColor=#2E7D32;fontColor=#1B5E20;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="376" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="x_d7" value="D7" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#BBDEFB;strokeColor=#1E88E5;fontColor=#0D47A1;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="412" width="70" height="24" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="w_r" value="excitation +" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#D32F2F;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_r" target="n_ep">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_k" value="excitation −" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#212121;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_k" target="n_em">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_w" value="signal −" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#9E9E9E;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_w" target="n_am">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_g" value="signal +" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#2E7D32;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="t_g" target="n_ap">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="w_sda" value="blanc" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#9E9E9E;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="n_sda" target="x_d4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_scl" value="jaune" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#F9A825;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="n_scl" target="x_d5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_3v3" value="rouge · 3V3" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#D32F2F;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="n_vin" target="x_3v3">
+          <mxGeometry x="-0.2" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="740" y="424"/>
+              <mxPoint x="740" y="530"/>
+              <mxPoint x="1120" y="530"/>
+              <mxPoint x="1120" y="280"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w_gnd" value="noir · GND" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#212121;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="n_gnd" target="x_gnd">
+          <mxGeometry x="0.05" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="720" y="460"/>
+              <mxPoint x="720" y="550"/>
+              <mxPoint x="1140" y="550"/>
+              <mxPoint x="1140" y="244"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="qwiic_lbl" value="câble Qwiic&lt;br&gt;15–20 cm" style="text;html=1;fontSize=10;fontStyle=2;align=center;verticalAlign=middle;fontColor=#546E7A;" vertex="1" parent="1">
+          <mxGeometry x="686" y="304" width="90" height="32" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="w_usb" value="câble USB-C · 5 V" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#616161;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="chargeur" target="xiao_usb">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+
+        <mxCell id="ep" value="" style="rounded=1;whiteSpace=wrap;html=1;arcSize=4;fillColor=#F1F8E9;strokeColor=#33691E;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="170" width="220" height="350" as="geometry"/>
+        </mxCell>
+        <mxCell id="ep_lbl" value="&lt;b&gt;Écran WeAct e-paper 2.13&quot;&lt;/b&gt;&lt;br&gt;noir/blanc · 250 × 122&lt;br&gt;puce SSD1680&lt;br&gt;&lt;br&gt;&lt;font color=&quot;#546E7A&quot;&gt;VCC 3,3–5 V&lt;br&gt;(régulateur sur le module)&lt;br&gt;I/O 3,3 V&lt;br&gt;&lt;br&gt;connecteur 1,25 mm 8 points&lt;br&gt;au dos : nappe d’origine,&lt;br&gt;coupée côté XIAO&lt;/font&gt;" style="text;html=1;whiteSpace=wrap;fontSize=12;align=center;verticalAlign=middle;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="1326" y="200" width="140" height="230" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_vcc" value="VCC" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFCDD2;strokeColor=#D32F2F;fontColor=#B71C1C;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="196" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_gnd" value="GND" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#424242;strokeColor=#212121;fontColor=#FFFFFF;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="232" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_sda" value="SDA" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFF59D;strokeColor=#F9A825;fontColor=#5D4037;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="304" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_dc" value="D/C" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFFFFF;strokeColor=#757575;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="340" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_scl" value="SCL" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#C8E6C9;strokeColor=#2E7D32;fontColor=#1B5E20;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="376" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_cs" value="CS" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#BBDEFB;strokeColor=#1E88E5;fontColor=#0D47A1;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="412" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_res" value="RES" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#FFE0B2;strokeColor=#E65100;fontColor=#BF360C;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="448" width="70" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_busy" value="BUSY" style="whiteSpace=wrap;html=1;fontSize=11;fontStyle=1;fillColor=#E1BEE7;strokeColor=#8E24AA;fontColor=#4A148C;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="484" width="70" height="24" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="w_e_vcc" value="rouge · 5 V (VBUS)" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#D32F2F;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="x_5v" target="e_vcc">
+          <mxGeometry x="0.3" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_e_gnd" value="noir · GND" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#212121;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="x_gnd" target="e_gnd">
+          <mxGeometry x="0.3" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_e_sda" value="jaune · GPIO18 · MOSI" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#F9A825;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="x_d10" target="e_sda">
+          <mxGeometry x="0.3" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_e_dc" value="blanc · GPIO20" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#9E9E9E;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="x_d9" target="e_dc">
+          <mxGeometry x="0.3" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_e_scl" value="vert · GPIO19 · SCK" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#2E7D32;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="x_d8" target="e_scl">
+          <mxGeometry x="0.3" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_e_cs" value="bleu · GPIO17" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#1E88E5;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="x_d7" target="e_cs">
+          <mxGeometry x="0.3" relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="w_e_res" value="orange · GPIO21 · RES" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#EF6C00;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="x_d3" target="e_res">
+          <mxGeometry x="0.5" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="765" y="316"/>
+              <mxPoint x="765" y="570"/>
+              <mxPoint x="1230" y="570"/>
+              <mxPoint x="1230" y="460"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="w_e_busy" value="violet · GPIO2 · BUSY" style="endArrow=none;html=1;strokeWidth=3;strokeColor=#8E24AA;fontSize=10;fontColor=#424242;labelBackgroundColor=#FFFFFF;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="x_d2" target="e_busy">
+          <mxGeometry x="0.5" relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="755" y="280"/>
+              <mxPoint x="755" y="590"/>
+              <mxPoint x="1215" y="590"/>
+              <mxPoint x="1215" y="496"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="notes" value="&lt;b&gt;À savoir au montage&lt;/b&gt;&lt;ul style=&quot;margin:4px 0 0 0;padding-left:18px;&quot;&gt;&lt;li&gt;&lt;b&gt;Ordre du bornier&lt;/b&gt; : suivre la sérigraphie de la carte, seuls les noms E+ E− A− A+ comptent.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Vert et blanc&lt;/b&gt; : le code varie selon les lots. Si la masse &lt;i&gt;baisse&lt;/i&gt; quand on charge le plateau, ne rien recâbler : la pente négative est acceptée par le firmware.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Câble Qwiic, brochage Seeed standard&lt;/b&gt; : noir GND · rouge 3V3 · &lt;b&gt;blanc SDA sur D4&lt;/b&gt; · &lt;b&gt;jaune SCL sur D5&lt;/b&gt;. Pas de fil bleu sur ce câble : seule la position dans le connecteur fait foi.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Écran : SPI, pas I²C&lt;/b&gt;. Les broches nommées SDA et SCL sur le module sont les données (MOSI) et l’horloge (SCK) du SPI. RES est obligatoire avec le modèle ESPHome 2.13in-ttgo-b74 ; BUSY est une sortie du module, lue par le XIAO. Aucune broche de démarrage de l’ESP32-C6 (GPIO 4, 5, 8, 9, 15) n’est utilisée.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Ordre sur le module&lt;/b&gt; : BUSY · RES · D/C · CS · SCL · SDA · GND · VCC (connecteur 1 à 8). Nappe d’origine : &lt;b&gt;violet BUSY · orange RES · blanc D/C · bleu CS · vert SCL · jaune SDA · noir GND · rouge VCC&lt;/b&gt; (relevé sur le module le 16/10/2026). ⚠️ Pas le code du Qwiic : sur l’écran le &lt;b&gt;jaune est SDA&lt;/b&gt; et le blanc D/C, alors que sur le Qwiic le jaune est SCL et le blanc SDA.&lt;/li&gt;&lt;li&gt;&lt;b&gt;GND&lt;/b&gt; : deux fils sur la même pastille du XIAO, le noir du Qwiic et celui de l’écran.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Alimentation&lt;/b&gt; : par l’USB-C seulement. La broche 5V, reliée au VBUS, sert ici à &lt;i&gt;alimenter l’écran&lt;/i&gt;, jamais à alimenter la carte. Ne jamais brancher une source sur 5V en même temps que l’USB-C.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Passage des fils&lt;/b&gt; : câble Qwiic et nappe de l’écran passent sous la cellule par l’encoche de la nervure (12 mm), à plat sur le fond. &lt;b&gt;Aucun câble ne doit toucher la cellule&lt;/b&gt; : il reprendrait une partie de la charge et fausserait la mesure.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Antenne u.FL (option)&lt;/b&gt; : aucun fil, tout se règle dans le firmware (GPIO3 bas, GPIO14 haut). GPIO14 haut &lt;b&gt;seulement antenne branchée&lt;/b&gt;, sinon ≈ −22 dB et la carte devient injoignable en OTA.&lt;/li&gt;&lt;/ul&gt;" style="rounded=1;whiteSpace=wrap;html=1;arcSize=3;fontSize=11;align=left;verticalAlign=top;spacing=12;fillColor=#FAFAFA;strokeColor=#BDBDBD;fontColor=#212121;" vertex="1" parent="1">
+          <mxGeometry x="40" y="620" width="1430" height="215" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

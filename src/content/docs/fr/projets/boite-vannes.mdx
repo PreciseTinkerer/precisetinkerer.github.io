@@ -1,0 +1,147 @@
+---
+title: Boîte de vannes
+description: Douze vannes motorisées choisissent quelle eau passe devant l'unique jeu de sondes — quatre fûts, l'eau du réseau, la pluie, la vidange.
+sidebar:
+  order: 7
+---
+
+import { Aside, Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Vue3D from '../../../../components/Vue3D.astro';
+import Schema from '../../../../components/Schema.astro';
+
+<Badge text="Sur plans" variant="note" /> <Badge text="Pas encore imprimée" variant="tip" />
+
+## À quoi ça sert
+
+Les sondes de laboratoire (pH, EC, oxygène, température) sont chères et s'étalonnent : il n'y en a
+qu'**un seul jeu** pour les quatre fûts. Plutôt que de déplacer les sondes, on déplace l'eau. La
+boîte de vannes ouvre le bon circuit pour que l'eau d'un fût passe dans la colonne de mesure, puis
+retourne dans **son** fût. Le principe est décrit dans [le système](/fr/concepts/systeme/).
+
+## Comment ça marche
+
+Douze **vannes à bille motorisées**, une par chemin d'eau, branchées sur douze prises en façade :
+
+| Rangée | col. 1 | col. 2 | col. 3 | col. 4 | col. 5 | col. 6 |
+|---|---|---|---|---|---|---|
+| **haut** : entre dans la boucle | fût 1 aller | fût 2 aller | fût 3 aller | fût 4 aller | réseau | pluie |
+| **bas** : sort de la boucle | fût 1 retour | fût 2 retour | fût 3 retour | fût 4 retour | vidange | réserve |
+
+| Élément | Rôle |
+|---|---|
+| **Vannes à bille** 24 V, 6 W, 2 fils, **normalement fermées** | alimentée, la vanne s'ouvre en 15 s environ ; coupée, elle se referme seule |
+| Seeed **XIAO ESP32-C6** | reçoit les ordres de Home Assistant en WiFi |
+| 2 cartes **Adafruit 6318** | 8 sorties MOSFET chacune, pilotées en I2C (MCP23017) : 16 sorties, 12 utilisées |
+| **MINI560 PRO** | abaisse le 24 V des vannes en 5 V pour le XIAO |
+
+**Une coupure de courant ferme tout** : la colonne de mesure reste pleine et la sonde pH reste
+humide. C'est pour cela que les vannes sont normalement fermées, et pas à inversion de polarité.
+
+<Aside type="caution" title="Ordre des vannes">
+Ouvrir le **retour** avant l'**aller**, fermer l'aller avant le retour. Une arrivée ouverte sur une
+colonne sans sortie la met en pression.
+</Aside>
+
+## La boîte
+
+Tourne la boîte, coche « Éclaté » pour lever le couvercle ; la **coupe** en hauteur montre les deux
+cartes au-dessus des aimants. Les noms gravés des fûts 3 et 4 sont provisoires.
+
+<Vue3D
+	dossier="boite-vannes"
+	hauteur="30rem"
+	pieces={[
+		{ fichier: 'corps.3mf', nom: 'Corps', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'couvercle.3mf', nom: 'Couvercle', matiere: 'asa-signal-white', aretes: true, eclate: 50 },
+		{ fichier: 'verrou.3mf', nom: 'Verrou du XIAO', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'prises.3mf', nom: 'Prises 2P (12)', couleur: '#4f9a3a' },
+		{ fichier: 'cartes.3mf', nom: 'Adafruit 6318 (2)', couleur: '#1c1f24' },
+		{ fichier: 'xiao.3mf', nom: 'XIAO ESP32-C6', couleur: '#2f55c8' },
+		{ fichier: 'mini.3mf', nom: 'MINI560 PRO', couleur: '#3a6fb0' },
+		{ fichier: 'jack.3mf', nom: 'Jack 24 V', couleur: '#2f3338' },
+		{ fichier: 'aimants.3mf', nom: 'Aimants', couleur: '#c4c9d0', metal: true },
+	]}
+/>
+
+**Les points de conception qui comptent**
+
+- **211 × 72 × 53 mm**. Douze prises sur une seule rangée feraient environ 400 mm, plus que les
+  plateaux d'imprimante : d'où **deux rangées de six**, une colonne par fût.
+- **Une prise par vanne** : borniers débrochables au pas de 3,81 mm montés en façade, rien à
+  souder. Le **nom** de chaque vanne est gravé au-dessus de sa prise.
+- Les deux cartes 6318 tiennent sur des **pions à côtes**, le MINI560 dans un berceau clipsé, le
+  XIAO sous son verrou : les mêmes fixations que le [doseur](/fr/projets/doseur/) et la
+  [boîte de mesure](/fr/projets/boite-mesure/), déjà validées sur pièces d'essai.
+- **Jack 24 V** au bout gauche, **USB-C** au bout droit, à la même hauteur.
+- **Quatre aimants** glissés par l'extérieur, plus **deux vis** dans le fond.
+- Boîte posée **prises vers le bas** : les borniers ne craignent pas les éclaboussures (IP20).
+  Les douze câbles tirent alors sur la boîte de côté, ce qu'un aimant tient mal : garder les vis.
+
+| Impression | Réglage |
+|---|---|
+| Matière | ASA |
+| Imprimante | plateau de 250 mm (Prusa CORE One) |
+| Supports | aucun ; bordure de 5 mm pour le corps |
+| Durée | 4 h 24 pour corps, couvercle et verrou, 135 g |
+
+**Pièce d'essai à imprimer d'abord** : une plaque de 3 mm avec une colonne de deux prises, leurs
+trous de vis, les noms gravés et le trou du jack (20 min, 7,5 g). Elle vérifie les découpes et la
+tenue des vis avant d'imprimer la boîte.
+
+## Câblage
+
+<Schema fichier="boite-vannes-cablage" alt="Schéma de câblage de la boîte de vannes : jack 24 V, fusible réarmable, MINI560 PRO et diode vers le XIAO, deux cartes 6318 en I2C (0x20 et 0x21), douze vannes sur leurs voies" />
+
+Les deux cartes se chaînent en **STEMMA QT** ; la seconde prend l'adresse **0x21** en fermant au fer
+son pont A0. Carte 0x20 : les quatre fûts (aller et retour). Carte 0x21 : réseau, pluie, vidange,
+réserve ; quatre voies libres.
+
+| Pièce | Quantité |
+|---|---|
+| Vanne à bille motorisée NC, 2 fils, 24 V DC, 6 W | 12 |
+| Carte Adafruit 6318 (MCP23017 + 8 MOSFET) | 2 |
+| Seeed XIAO ESP32-C6 | 1 |
+| Convertisseur MINI560 **PRO** 24 V → 5 V | 1 |
+| Diode Schottky SS34 | 1 |
+| Fusible réarmable (PTC) 3 A, 30 V au moins | 1 |
+| Jack DC-022B 5,5 × 2,1 mm | 1 |
+| Bornier débrochable de façade au pas de 3,81, 2 points (cadre, embase, fiche) | 12 |
+| Câbles STEMMA QT 50 et 100 mm | 1 + 1 |
+| Bloc secteur 24 V, **3 A** | 1 |
+| Aimants néodyme 19 × 9 × 4,6 mm, et 2 vis fraisées Ø 4,5 | 4 + 2 |
+
+<Aside type="caution" title="Avant de câbler">
+- **Douze prises identiques** : toute fiche entre dans toute prise. Une fiche inversée envoie l'eau
+  d'un fût dans l'autre. Repère chaque câble au nom gravé de sa prise.
+- Une sortie **en court-circuit** (MOSFET claqué) laisse sa vanne ouverte. Deux fûts ouverts
+  ensemble se vident l'un dans l'autre (vases communicants) : mélange et débordement. Aucun
+  firmware n'y peut rien ; Home Assistant doit surveiller les volumes.
+- La 6318 accepte **24 V au plus** : mesure le bloc à vide.
+- **Au redémarrage du XIAO**, les sorties de la 6318 flottent un instant ; Adafruit ne dit pas si
+  elles sont tirées à la masse. Avant la première vanne : 24 V branché, XIAO débranché, **aucune
+  LED rouge allumée**, une vanne d'essai reste fermée.
+- Le retour des vannes passe par le bornier GND de chaque carte, câblé jusqu'au jack, **jamais**
+  par le câble STEMMA QT.
+- Bloc de **3 A** : les douze vannes ouvertes ensemble tirent 3 A. En service, deux ou trois
+  seulement.
+</Aside>
+
+## État du projet
+
+| Élément | État |
+|---|---|
+| Boîte | dessinée et contrôlée (interférences, jeux), **pas encore imprimée** |
+| Prises et jack | cotes validées par des pièces d'essai |
+| Firmware | **pas encore écrit** |
+| Fûts 3 et 4 | noms gravés provisoires, à changer avant d'imprimer |
+
+<CardGrid>
+	<LinkCard title="Le système" description="La boucle de mesure et l'ordre d'ouverture des vannes" href="/fr/concepts/systeme/" />
+	<LinkCard title="Support des sondes" description="Où dorment les sondes l'hiver" href="/fr/projets/support-sondes/" />
+	<LinkCard title="Sources sur GitHub" description="Modèles SolidCraft et fichiers 3MF de la boîte" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/models/valve-box" />
+</CardGrid>
+
+## Licences
+
+- **Modèle 3D** : Open Community License v1.1 + GAtt (attribution).
+- **Schéma** : CERN-OHL-S v2.

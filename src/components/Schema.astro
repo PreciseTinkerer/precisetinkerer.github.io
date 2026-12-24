@@ -1,0 +1,32 @@
+---
+/**
+ * Schéma draw.io, affiché en SVG fixe (public/schemas/<x>.svg, généré par scripts/schemas.sh).
+ * Toucher l'image l'ouvre en grand ; le .drawio reste téléchargeable pour le modifier.
+ */
+interface Props { fichier: string; alt: string; lang?: 'fr' | 'en'; source?: string; pdf?: string }
+// source : nom du .drawio quand il diffère du SVG (schéma de plusieurs pages : <source>-1.svg, -2.svg…)
+// pdf : schéma KiCad, sans .drawio : lien vers public/schemas/<pdf>.pdf à la place
+const { fichier, alt, lang = 'fr', source = fichier, pdf } = Astro.props;
+const T = {
+	fr: { grand: 'Ouvrir en grand', dl: 'Fichier draw.io (modifiable)', pdf: 'Schéma en PDF' },
+	en: { grand: 'Open full size', dl: 'draw.io file (editable)', pdf: 'Schematic as PDF' },
+}[lang];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const svg = `${base}/schemas/${fichier}.svg`;
+---
+
+<figure class="schema not-content">
+	<a href={svg} target="_blank" rel="noopener"><img src={svg} alt={alt} loading="lazy" /></a>
+	<figcaption><a href={svg} target="_blank" rel="noopener">{T.grand}</a>{pdf ? <a href={`${base}/schemas/${pdf}.pdf`} target="_blank" rel="noopener">{T.pdf}</a> : <a href={`${base}/schemas/${source}.drawio`} download>{T.dl}</a>}</figcaption>
+</figure>
+
+<style>
+	.schema { margin: 1.5rem 0; border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; }
+	.schema figcaption { display: flex; gap: var(--space-4); }
+	figure.schema img { display: block; width: 100%; max-width: 100%; height: auto; margin: 0; border-radius: 0; background: var(--surface); }
+	figcaption { padding: 0.5rem 0.8rem; font-size: var(--sl-text-sm); }
+	/* Grand écran : jusqu'à 1080 px, vers la gauche, dans la marge vide du volet (conteneur « volet » : site.css) */
+	@media (min-width: 72rem) {
+		.schema { margin-inline-start: calc(-1 * clamp(0px, 100cqw - var(--sl-content-width) - 2 * var(--sl-content-pad-x), 360px)); }
+	}
+</style>

@@ -1,0 +1,72 @@
+---
+title: The 2026 setup
+description: What actually ran during the 2026 season — two circuits, three towers, ten Dutch buckets — and what that season taught.
+sidebar:
+  order: 2
+---
+
+import { Aside, Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import futs from '../../../assets/photos/futs-abri.jpg';
+import bucket from '../../../assets/photos/dutch-bucket.jpg';
+import salades from '../../../assets/photos/tour-laitues-rouges.jpg';
+import potimarron from '../../../assets/photos/potimarron.jpg';
+import doseur from '../../../assets/photos/doseur-abri-2026.jpg';
+
+<Badge text="No longer current" variant="default" /> <Badge text="2026 season" variant="tip" />
+
+Before the four-circuit system of 2027, there was a **real** season outdoors: two circuits,
+3D-printed parts, Home Assistant keeping watch. That is where the parts published on this site
+come from, and the lessons that shaped what came next.
+
+## Two circuits
+
+| Circuit | Crops | Support | Reservoir |
+|---|---|---|---|
+| **A** — leaves | lettuces, herbs | 3 [self-contained towers](/projets/tour-autonome/) of 7 pots | 120 L drum |
+| **C** — fruiting vegetables | tomatoes, squashes | 10 drip-fed *Dutch buckets* | 220 L drum (about 180 L usable) |
+
+Each circuit is closed: water the plants do not drink returns to its drum.
+
+<CardGrid>
+	<Image src={futs} alt="The two blue drums of 2026 in the garden shed, nutrients on the shelf above" />
+	<Image src={bucket} alt="A Dutch bucket of circuit C on its drain pipe, dripper connected" />
+</CardGrid>
+
+## What was measured
+
+| Measurement | How | Page |
+|---|---|---|
+| Water height and temperature of both drums | waterproof ultrasonic sensor and DS18B20 probe, one ESP32 board | — |
+| pH, EC, solution temperature | Atlas Scientific probes in a sealed box | [Measuring box](/projets/boite-mesure/), [probe holder](/projets/support-sondes/) |
+| What is left in each nutrient bottle | a WiFi scale with a display under each bottle | [Scales](/projets/balances/) |
+
+Nutrients (Micro, Grow, Bloom, pH Down) were injected by peristaltic pumps driven by Home
+Assistant, always in the same order: **Micro → Grow → Bloom**, then pH. Top-ups of mains water
+went through a solenoid valve.
+
+<Image src={doseur} width={480} class="photo-portrait" alt="Drum C's shed: on the top shelf, the doser box with its four peristaltic pump heads; below, the nutrient bottles and the black injection manifold above the blue drum" />
+
+## What 2026 taught
+
+<CardGrid>
+	<Image src={salades} alt="Red lettuces in the pots of a tower, 2026 season" />
+	<Image src={potimarron} alt="Ripe red kuri squash on the trellis, 2026 season" />
+</CardGrid>
+
+- **One solution per plant family.** Tomatoes and squashes shared the same water: perfect
+  squashes, failed tomatoes (heat played a big part, but not the only one). Hence the four
+  circuits of 2027.
+- **A top-up must be bounded.** One stormy night, trays tipped over: the drum drained, the valve
+  refilled it, nine times in a row, **630 L** into the ground. Since then, after two top-ups in
+  12 hours, the third is refused and a manual reset is needed.
+- **Weigh rather than guess.** Without a scale, you find an empty bottle at dosing time.
+- **One probe set is enough**, provided it can move from one drum to another without mixing the
+  waters: that is the job of the 2027 measuring loop.
+
+<LinkCard title="The 2027 system" description="Four circuits, a shared measuring loop, dosing into the measuring column" href="/concepts/systeme/" />
+
+<Aside type="caution" title="Water and electricity">
+A hydroponic setup mixes water, pumps and 230 V. Everything plugged into the mains stays out of
+reach of splashes, on an outlet protected by a residual-current device.
+</Aside>

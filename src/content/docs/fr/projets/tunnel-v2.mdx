@@ -1,0 +1,109 @@
+---
+title: Tunnel v2
+description: Le tunnel de culture du système 2027 — 24 Dutch buckets en 4 rangées, 3 allées, ossature renforcée contre le vent et 4 tours v2 au bout.
+sidebar:
+  label: Tunnel v2
+---
+
+import { Aside, Badge } from '@astrojs/starlight/components';
+import Lien from '../../../../components/Lien.astro';
+import LienCarte from '../../../../components/LienCarte.astro';
+import Vue3D from '../../../../components/Vue3D.astro';
+
+<Badge text="Sur plans" variant="note" /> <Badge text="Version v2, saison 2027" variant="tip" />
+
+## À quoi ça sert
+
+La suite du <Lien href="/fr/projets/tunnel-2026/">tunnel 2026</Lien>, pour le
+<Lien href="/fr/concepts/systeme/">système 2027</Lien>. Même idée : des *Dutch buckets* sous une ossature en
+bois, les plantes qui grimpent et les fruits qui pendent. Mais **24 buckets au lieu de 10**, de la place
+pour passer entre les rangées, et une ossature qui tient au vent.
+
+| <span class="sr-only">Caractéristique</span> | Tunnel 2026 (v1) | Tunnel v2 |
+|---|---|---|
+| Buckets | 10, en 2 rangées de 5 | **24**, en 4 rangées de 6 |
+| Allées | 1, de 954 mm | **3**, de 700 mm |
+| Emprise (bois) | 2000 × 1264 mm | 2000 × 3070 mm |
+| Hauteur | 2282 mm | 2282 mm, inchangée |
+| Toit | demi-cercle | deux quarts de cercle et un plat : plus de hauteur dans les allées |
+| Tuteurage | grillage | grillage aux rangées du bord, **ficelles** aux rangées du milieu (tomates) |
+| Ossature | aucun triangle en long, bois au sol | poteaux du milieu, portiques, goussets, jambes de force, sur dalles |
+| Tours | — | **4 tours v2** au bout du tunnel |
+
+## Comment ça marche
+
+| Étape | Où |
+|---|---|
+| 1. La solution arrive au **goutteur** de chaque bucket | même goutteur annulaire que la v1 |
+| 2. Elle traverse le substrat du **bucket** (Bato 12 L) | même couvercle imprimé en deux moitiés |
+| 3. L'eau en trop part par le **siphon** du bucket dans le **collecteur** Ø 50 | un collecteur par rangée, 4 en tout |
+| 4. Deux lignes de **retour** HT-50 rejoignent le **puisard** | un bac de 30 L au bout du tunnel |
+| 5. Les **4 tours** du bout opposé ont leurs propres évacuations | vers 2 petits puisards, un par allée latérale |
+
+Tourne le tunnel et masque le grillage pour voir l'ossature ; la **coupe en travers** montre les quatre
+rangées et les trois allées.
+
+<Vue3D
+	dossier="tunnel-v2"
+	hauteur="38rem"
+	pieces={[
+		{ fichier: 'ossature.3mf', nom: 'Ossature en bois et tablettes', couleur: '#c49a63' },
+		{ fichier: 'dalles.3mf', nom: 'Dalles 50 × 50 (12)', couleur: '#a7a49c' },
+		{ fichier: 'equerres.3mf', nom: 'Équerres et boulons M8', couleur: '#5f6a75', metal: true },
+		{ fichier: 'grillage.3mf', nom: 'Grillage', couleur: '#7d8790', metal: true },
+		{ fichier: 'ficelles.3mf', nom: 'Ficelles de tuteurage (12)', couleur: '#b39b6b' },
+		{ fichier: 'couvercle.3mf', nom: 'Couvercles, moitié A (24)', matiere: 'asa-jet-black', aretes: true, eclate: 60 },
+		{ fichier: 'couvercle_b.3mf', nom: 'Couvercles, moitié B (24)', matiere: 'asa-jet-black', aretes: true, eclate: 60 },
+		{ fichier: 'goutteur.3mf', nom: 'Goutteurs annulaires (24)', matiere: 'asa-jet-black', aretes: true },
+		{ fichier: 'insert.3mf', nom: 'Inserts en mousse (24)', couleur: '#c9b458' },
+		{ fichier: 'seau.3mf', nom: 'Buckets Bato 12 L (24)', couleur: '#4f6b55' },
+		{ fichier: 'siphon.3mf', nom: 'Siphons (illustration)', couleur: '#2a2d30' },
+		{ fichier: 'collecteurs.3mf', nom: 'Collecteurs Ø 50 (4)', couleur: '#c8cdd2' },
+		{ fichier: 'retours.3mf', nom: 'Retours et bouchons HT-50', couleur: '#8f989f' },
+		{ fichier: 'puisard.3mf', nom: 'Puisard', couleur: '#8c939a' },
+		{ fichier: 'tour_pot.3mf', nom: 'Tours v2 : pots', matiere: 'asa-signal-white', poses: 'tour_pots' },
+		{ fichier: 'tour_pied.3mf', nom: 'Tours v2 : pieds', matiere: 'asa-jet-black', poses: 'tour_bases' },
+		{ fichier: 'tour_tete.3mf', nom: 'Tours v2 : têtes', matiere: 'asa-signal-white', poses: 'tour_tetes' },
+		{ fichier: 'tour_patte_bas.3mf', nom: 'Tours v2 : pattes du bas', matiere: 'asa-jet-black', poses: 'tour_bases' },
+		{ fichier: 'tour_patte_haut.3mf', nom: 'Tours v2 : pattes du haut', matiere: 'asa-signal-white', poses: 'tour_tetes' },
+		{ fichier: 'tour_panier.3mf', nom: 'Tours v2 : paniers', couleur: '#3a4047', poses: 'tour_paniers' },
+		{ fichier: 'tour_substrat.3mf', nom: 'Tours v2 : substrat', couleur: '#b0623a', poses: 'tour_substrats' },
+		{ fichier: 'evacuations.3mf', nom: 'Évacuations des tours HT-50', couleur: '#6f8597' },
+		{ fichier: 'coude_ht.3mf', nom: 'Coudes des évacuations', couleur: '#6f8597', poses: 'evac_coudes' },
+		{ fichier: 'puisards_tours.3mf', nom: 'Puisards des tours (2)', couleur: '#8c939a' },
+	]}
+/>
+
+| Partie | Ce qui change |
+|---|---|
+| **Rangées** | 6 buckets par rangée au pas de 320 mm, dans les mêmes 2000 mm de long ; axes des rangées à ±500 et ±1500 mm du milieu |
+| **Allées** | 700 mm entre seaux : la largeur vient du confort de passage |
+| **Toit** | quarts de cercle de 600 mm de rayon et un plat de 1876 mm : 2212 mm libres sous la faîtière, au lieu de ~2050 au mieux en v1 |
+| **Ossature** | bois de 70 × 35, poteaux en 45 × 70 ; poteaux au bout des rangées du milieu, deux portiques, goussets en douglas massif, jambes de force en long, en travers et en pied |
+| **Appuis** | 8 poteaux et 4 pieds courts sur 12 dalles de jardin 500 × 500 × 50, sans ancrage ; bois à 25 mm du gravier |
+| **Bois** | douglas non traité, jamais au contact du sol |
+| **Collecteurs** | à plat, fermés au bout par une double muffe et un bouchon HT-50 : démontables pour les rincer |
+| **Tours** | 4 tours v2 vissées sur les poteaux du bout : 11 niveaux au milieu, 8 contre les murs |
+
+<Aside type="caution">
+- Les retours et les évacuations des tours **barrent le bout des allées latérales** à 15–30 cm du sol :
+  entre dans ces allées par l'autre bout.
+- Les puisards des tours ne gardent qu'**environ 10 L utiles** chacun : l'entrée par la paroi fixe le niveau.
+- Ossature dimensionnée pour le grillage seul. Si tu poses un film un jour : retire-le l'hiver, un film
+  chargé de neige n'est pas prévu.
+</Aside>
+
+## État du projet
+
+| Élément | État |
+|---|---|
+| Modèle 3D complet, tours comprises | fait (novembre 2026) |
+| Construction | pour la saison 2027 |
+| Pièces imprimées | les mêmes que la v1 (couvercle, goutteur), en 24 exemplaires |
+
+<LienCarte title="Tunnel 2026 (v1)" description="La version construite et utilisée en 2026 : 10 buckets, une allée" href="/fr/projets/tunnel-2026/" />
+<LienCarte title="Tours hydroponiques" description="Les tours v2 posées au bout du tunnel" href="/fr/projets/tours/" />
+
+## Licence
+
+**Modèle 3D** : Open Community License v1.1 + GAtt (attribution).

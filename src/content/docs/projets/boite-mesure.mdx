@@ -1,0 +1,184 @@
+---
+title: Atlas Scientific measuring box
+description: Lab-grade pH, conductivity and temperature, read by an ESPHome board in a screwless 3D-printed box.
+sidebar:
+  order: 2
+---
+
+import { Aside, Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import Vue3D from '../../../components/Vue3D.astro';
+import Schema from '../../../components/Schema.astro';
+import { Image } from 'astro:assets';
+import photo from '../../../assets/photos/boite-mesure.jpg';
+import ouverte from '../../../assets/boite-mesure/ouverte.png';
+import face from '../../../assets/boite-mesure/face.png';
+
+<Badge text="In use" variant="success" /> <Badge text="Version v4" variant="tip" />
+
+## What it's for
+
+A nutrient solution is steered by two numbers: **pH** and **EC** (conductivity, hence the amount
+of nutrients). Pocket testers drift and are read by hand. Here, **Atlas Scientific lab probes**
+measure continuously, and a small WiFi board sends the values to Home Assistant,
+temperature-compensated.
+
+<Image src={photo} alt="White printed measuring box, four SMA sockets on the edge, probes connected" />
+
+## How it works
+
+| Part | Role |
+|---|---|
+| Atlas **i4 InterLink** | carrier board: 3 **isolated** slots + 1 non-isolated, 4 SMA sockets |
+| **EZO-pH** (I²C address 99) | reads the pH probe |
+| **EZO-EC** (100) | reads the K 1.0 conductivity probe |
+| **EZO-RTD** (102) | reads the PT-1000 temperature probe |
+| Seeed **XIAO ESP32-C6** | polls the three circuits and sends the readings over WiFi |
+| USB-C cable, 5 V | the only power supply |
+
+**Why isolated slots?** Two probes in the same water are electrically connected through that
+water: without isolation, they disturb each other. The three circuits therefore sit in the three
+isolated slots.
+
+**Temperature compensation.** The same solution gives EC readings nearly 20 % apart at 15 and
+25 °C. The circuits assume 25 °C until told otherwise, and **forget the temperature at every
+power cut**. The firmware therefore sends them the PT-1000 reading every 30 s, and reads back the
+value actually stored in each circuit to check it: a stuck 25.0 means the compensation isn't
+getting through.
+
+## Printed parts
+
+Rotate the box, tick "Exploded" to move the lid aside and see the i4 standing in the body.
+
+<Vue3D
+	lang="en"
+	dossier="boite-mesure"
+	hauteur="30rem"
+	pieces={[
+		{ fichier: 'corps.3mf', nom: 'Body', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'lettres.3mf', nom: 'Probe names', matiere: 'asa-signal-white' },
+		{ fichier: 'couvercle.3mf', nom: 'Lid', matiere: 'asa-signal-white', aretes: true, eclate: [-45, 0, 0] },
+		{ fichier: 'verrou.3mf', nom: 'XIAO retainer', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'i4.3mf', nom: 'i4 InterLink', couleur: '#2f7a4a' },
+		{ fichier: 'ezo_ec.3mf', nom: 'EZO-EC', couleur: '#5b8fd6' },
+		{ fichier: 'ezo_ph.3mf', nom: 'EZO-pH', couleur: '#c2577a' },
+		{ fichier: 'ezo_rtd.3mf', nom: 'EZO-RTD', couleur: '#d6b45b' },
+		{ fichier: 'i2c.3mf', nom: 'I²C connector', couleur: '#30343a' },
+		{ fichier: 'xiao.3mf', nom: 'XIAO', couleur: '#2f55c8' },
+	]}
+/>
+
+<LinkCard title="Download on Printables" description="Print-ready 3MF files, STEP" href="https://www.printables.com/model/1879428-atlas-scientific-i4-interlink-enclosure-ph-ec-rtd" />
+
+**The design points that matter**
+
+- **23 × 81 × 134 mm, no screws inside.** The i4 stands on four **ribbed pins** that grip its
+  holes, and the lid presses it in place.
+- **Four SMA sockets in a column** on the front edge, each probe's name engraved above it: two
+  cables can't be swapped.
+- **The XIAO is held by the retainer** from the [scales](/projets/balances/), USB-C at the back.
+- **Snap-fit lid**, magnets or two screws underneath.
+
+<CardGrid>
+	<Image src={ouverte} alt="Open box, lid removed: the i4 and its three EZO circuits standing in the body" />
+	<Image src={face} alt="Front edge: four SMA sockets with EC, pH, Temp, Libre engraved above" />
+</CardGrid>
+
+It took **four versions** to get there:
+
+| Version | Problem found when printing |
+|---|---|
+| v2 | the i4 clips broke: printed upright, they bent by splitting the layers. The XIAO didn't fit: its buttons, missing from the maker's 3D model, hit the wall |
+| v3 | the wires soldered on the XIAO were crushed under the retainer; the USB-C port stuck out |
+| **v4** | retainer raised by 3 mm, port recessed by 0.5 mm, ribbed pins instead of clips |
+
+| Printing | Setting |
+|---|---|
+| Material | ASA (PETG indoors) |
+| Layers | 0.2 mm, 4 perimeters, 40 % gyroid infill |
+| Supports | none, parts in the file's orientation |
+| Probe names | separate part in the body file: one colour, or a second colour on a multi-material printer |
+
+## Electronics
+
+| Part | Qty |
+|---|---|
+| Atlas Scientific i4 InterLink | 1 |
+| EZO-pH, EZO-EC, EZO-RTD circuits | 1 each |
+| pH, K 1.0 conductivity and PT-1000 temperature probes (SMA connector) | 1 each |
+| Seeed XIAO ESP32-C6 | 1 |
+| Neodymium magnets 19 × 9 × 4.6 mm, or 2 countersunk Ø 4 screws | 3 |
+| USB-C cable and 5 V charger, 1 A is enough | 1 |
+
+<Schema fichier="boite-mesure-cablage" lang="en" alt="Wiring diagram: probes to the i4 SMA sockets, EZO circuits in the isolated slots, XIAO connected to the i4 by four wires" />
+
+The wiring diagram is labelled in French; the table below gives the essentials.
+
+| XIAO | i4 InterLink |
+|---|---|
+| 3V3 | VCC |
+| GND | GND |
+| D4 (GPIO22) | SDA |
+| D5 (GPIO23) | SCL |
+
+**Four wires, that's all**: the I²C pull-up resistors are already on the i4. About 300 mA,
+500 mA peak, which the XIAO's regulator handles easily.
+
+<Aside type="caution">
+- EZO circuits in the three isolated slots: **EC, pH, RTD**, from bottom to top.
+- EZO circuits ship in **UART mode**: switch them to **I²C** before mounting, by bridging a pin
+  specific to each circuit (see its datasheet).
+- The XIAO's 5V pin is an **input**: never USB and an external 5 V supply at the same time.
+- Don't trust wire colours, check each connection: on this build, the red wire is **ground**.
+</Aside>
+
+## Firmware
+
+**ESPHome** firmware. All calibration is done from Home Assistant, with buttons, **no reflash**:
+pH at 3 points, EC dry then at 2 points, temperature at 1 point. The calibration solution values
+are editable settings; each button reads the circuit state back 2 s after acting, so you can see
+the command went through. Entity names are in French.
+
+| File, in [firmware/](https://github.com/PreciseTinkerer/hydroponie/tree/main/firmware) | Content |
+|---|---|
+| `atlas-probes.yaml` | the whole firmware: EZO circuits, temperature compensation, calibration buttons |
+| `secrets.yaml.example` | copy it to `secrets.yaml` and fill in `wifi_ssid`, `wifi_password`, `api_encryption_key` |
+
+Compile and flash with ESPHome, the first time over USB-C, then over WiFi. Leave **GPIO14** low
+(internal antenna) unless a u.FL antenna is plugged in.
+
+<Aside type="danger" title="A probe out of the water lies">
+With no probe, or a probe in the air, EC drops to **0**: easy to spot, and shown as "out of
+water" rather than in red. But a pH probe in the air shows a **perfectly plausible** number (4.09
+read one day on a table). No test on the value can detect it: Home Assistant therefore keeps
+track of **where the probes are**, and only assigns a reading to a reservoir if they're really in
+it.
+</Aside>
+
+**Good to know**
+
+- After the pH 10 buffer, the probe remembers the solution for several minutes: judge tap-water
+  pH after about twenty minutes, probe rinsed.
+- Common EC standards (12,880 and 80,000 µS/cm) are far from a nutrient solution's range (800 to
+  3,500 µS/cm). A **1,413 µS/cm** standard brackets the reading much better.
+- EC is published in **µS/cm**, the unit of calibration sachets and nutrient sheets.
+
+<CardGrid>
+	<LinkCard title="3D models on GitHub" description="SolidCraft sources, 3MF and STEP" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/models/measuring-box" />
+	<LinkCard title="Firmware on GitHub" description="ESPHome: atlas-probes.yaml and secrets example" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/firmware" />
+	<LinkCard title="Probe storage stand" description="Stores and protects the probes between seasons" href="/projets/support-sondes/" />
+</CardGrid>
+
+## Project status
+
+| Item | Status |
+|---|---|
+| Box v4 | printed, assembled, in service |
+| Calibration | pH 3 points, EC 2 points, temperature 1 point |
+| Probes | still moved by hand from one reservoir to another |
+| 2027 | probes mounted in the shared **measuring column** ([the system](/concepts/systeme/)), plus an **EZO-DO** circuit for dissolved oxygen |
+
+## Licences
+
+- **3D model**: Open Community License v1.1 + GAtt (attribution) — print, modify and use for
+  yourself, yes; selling prints or kits, ask first.
+- **Firmware**: MIT.

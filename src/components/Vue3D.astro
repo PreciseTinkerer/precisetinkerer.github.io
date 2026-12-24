@@ -1,0 +1,405 @@
+---
+/**
+ * Visionneuse 3D d'un assemblage : un fichier 3MF par pièce, déjà placé dans le repère de l'assemblage (Z en haut).
+ * Chargée seulement quand elle arrive à l'écran (plusieurs Mo de maillages).
+ */
+import { MATIERES, type CleMatiere } from '../data/matieres';
+
+interface Piece {
+	fichier: string; // nom du .3mf dans public/modeles/<dossier>/
+	nom: string; // libellé de la case à cocher
+	matiere?: CleMatiere; // pièce imprimée : teinte du filament réel (src/data/matieres.ts)
+	couleur?: string; // pièce achetée (carte, vis…)
+	eclate?: number | [number, number, number]; // vue éclatée : levée en mm (Z), ou déplacement [x, y, z] en mm
+	metal?: boolean;
+	aretes?: boolean; // dessine les arêtes (pièces imprimées)
+	poses?: string; // clé de poses.json du dossier : même maillage posé plusieurs fois (matrices 4 × 4, ligne par ligne)
+	ouvert?: boolean; // maillage non fermé (export KiCad…) : tranché par la coupe, sans remplissage ni contour
+}
+interface Props {
+	dossier: string;
+	pieces: Piece[];
+	lang?: 'fr' | 'en';
+	hauteur?: string;
+}
+const { dossier, lang = 'fr', hauteur = '28rem' } = Astro.props;
+const pieces = Astro.props.pieces.map((p) => ({ ...p, couleur: p.matiere ? MATIERES[p.matiere].couleur : p.couleur ?? '#888888' }));
+const matieres = [...new Set(Astro.props.pieces.flatMap((p) => (p.matiere ? [p.matiere] : [])))].map((m) => MATIERES[m]);
+const T = {
+	fr: { charge: 'Chargement de la vue 3D…', erreur: 'La vue 3D n’a pas pu être chargée.', webgl: 'Le navigateur refuse la 3D pour l’instant. Réessaie ; sinon ferme l’onglet et rouvre la page.', perdu: 'La vue 3D a été interrompue par le navigateur.', reessayer: 'Réessayer', eclate: 'Éclaté', vue: 'Recentrer', aide: 'Glisser pour tourner · molette ou pincer pour zoomer', imprime: 'Pièces imprimées', coupe: 'Coupe', aucune: 'aucune', axes: ['longueur (X)', 'largeur (Y)', 'hauteur (Z)'], position: 'Position de la coupe', inverser: 'Autre côté' },
+	en: { charge: 'Loading 3D view…', erreur: 'The 3D view could not be loaded.', webgl: 'The browser refuses 3D for now. Try again; otherwise close the tab and reopen the page.', perdu: 'The 3D view was interrupted by the browser.', reessayer: 'Try again', eclate: 'Exploded', vue: 'Reset view', aide: 'Drag to rotate · scroll or pinch to zoom', imprime: 'Printed parts', coupe: 'Section', aucune: 'none', axes: ['length (X)', 'width (Y)', 'height (Z)'], position: 'Section position', inverser: 'Other side' },
+}[lang];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<figure class="vue3d not-content" data-dossier={`${base}/modeles/${dossier}/`} data-pieces={JSON.stringify(pieces)} data-erreur={T.erreur} data-webgl={T.webgl} data-perdu={T.perdu} data-reessayer={T.reessayer} data-charge={T.charge}>
+	<div class="scene" style={`height:${hauteur}`}>
+		<p class="etat">{T.charge}</p>
+	</div>
+	<figcaption>
+		<div class="cases">
+			{pieces.map((p, i) => (
+				<label><input type="checkbox" data-i={i} checked /><span class="pastille" style={`background:${p.couleur}`} />{p.nom}</label>
+			))}
+		</div>
+		<div class="actions">
+			<label><input type="checkbox" class="eclate" />{T.eclate}</label>
+			<button type="button" class="recentrer">{T.vue}</button>
+			<span class="aide">{T.aide}</span>
+		</div>
+		<div class="coupe">
+			<label>{T.coupe}
+				<select class="axe">
+					<option value="">{T.aucune}</option>
+					{T.axes.map((a, i) => <option value={i}>{a}</option>)}
+				</select>
+			</label>
+			<input type="range" class="niveau" min="0" max="1000" value="500" aria-label={T.position} disabled />
+			<label><input type="checkbox" class="inverser" disabled />{T.inverser}</label>
+		</div>
+		{matieres.length > 0 && (
+			<div class="matieres">
+				{T.imprime} : {matieres.map((m, i) => (
+					<span><span class="pastille" style={`background:${m.couleur}`} /> {m.nom}{m.ral && ` (${m.ral})`}{i < matieres.length - 1 && ' · '}</span>
+				))}
+			</div>
+		)}
+	</figcaption>
+</figure>
+
+<style>
+	.vue3d { margin: 1.5rem 0; border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; background: var(--surface-raised); }
+	.scene { position: relative; background: linear-gradient(var(--surface-raised), var(--panel)); touch-action: none; } /* sombre : le filament blanc ressort */
+	.scene :global(canvas) { display: block; width: 100%; height: 100%; }
+	.etat[hidden] { display: none; }
+	.etat { pointer-events: none; position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; margin: 0; padding: 1rem; text-align: center; color: var(--ink-muted); }
+	figcaption { padding: 0.6rem 0.8rem; font-size: var(--sl-text-sm); display: grid; gap: 0.4rem; }
+	.cases, .actions, .coupe { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; align-items: center; }
+	label { display: inline-flex; gap: 0.35rem; align-items: center; cursor: pointer; }
+	.pastille { width: 0.8rem; height: 0.8rem; border-radius: 50%; display: inline-block; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25); vertical-align: -0.1rem; }
+	.matieres { color: var(--ink-muted); }
+	button { font: 600 14px/20px var(--font-sans); padding: 4px var(--space-2); border-radius: var(--radius-sm); border: 1px solid var(--line-strong); background: transparent; color: var(--ink); cursor: pointer; }
+	button:hover { background: var(--panel); }
+	.etat :global(button) { pointer-events: auto; margin-top: 0.6rem; }
+	select { font: inherit; margin-left: 0.35rem; padding: 2px var(--space-1); border-radius: var(--radius-sm); border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); }
+	.niveau { flex: 1 1 10rem; min-width: 8rem; }
+	.aide { color: var(--ink-muted); margin-left: auto; }
+</style>
+
+<script>
+	import * as THREE from 'three';
+	import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+	import { ThreeMFLoader } from 'three/examples/jsm/loaders/3MFLoader.js';
+
+	const chargeur = new ThreeMFLoader();
+	const cache = new Map<string, Promise<THREE.BufferGeometry>>();
+
+	// Tous les maillages du fichier ramenés à son repère et réunis en une géométrie
+	function geometrie(url: string) {
+		if (!cache.has(url)) cache.set(url, (async () => {
+			const r = await fetch(url);
+			if (!r.ok) throw new Error(url);
+			const racine = chargeur.parse(await r.arrayBuffer());
+			racine.updateMatrixWorld(true);
+			const morceaux: ArrayLike<number>[] = [];
+			racine.traverse((o: any) => {
+				if (o.isMesh) morceaux.push((o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrixWorld).attributes.position.array);
+			});
+			const pos = new Float32Array(morceaux.reduce((n, a) => n + a.length, 0));
+			morceaux.reduce((i, a) => (pos.set(a, i), i + a.length), 0);
+			const g = new THREE.BufferGeometry();
+			g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+			g.computeVertexNormals();
+			return g;
+		})());
+		return cache.get(url)!;
+	}
+
+	// Message au centre de la vue, avec un bouton « Réessayer » si besoin
+	function message(fig: HTMLElement, texte: string, relancer = false) {
+		const etat = fig.querySelector('.etat') as HTMLElement;
+		etat.hidden = false;
+		etat.replaceChildren(document.createTextNode(texte));
+		if (relancer) {
+			const b = document.createElement('button');
+			b.type = 'button';
+			b.textContent = fig.dataset.reessayer!;
+			b.addEventListener('click', () => demarrer(fig));
+			const p = document.createElement('span');
+			p.append(document.createElement('br'), b);
+			etat.append(p);
+		}
+	}
+
+	// Une seule visionneuse active par figure ; libère la carte graphique quand on quitte la page
+	const actives = new Map<HTMLElement, () => void>();
+	addEventListener('pagehide', () => { actives.forEach((stop) => stop()); actives.clear(); });
+
+	async function demarrer(fig: HTMLElement) {
+		actives.get(fig)?.();
+		const scene3 = fig.querySelector('.scene') as HTMLElement;
+		message(fig, fig.dataset.charge!);
+		const pieces = JSON.parse(fig.dataset.pieces!);
+		let renderer: THREE.WebGLRenderer;
+		try {
+			renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: true, powerPreference: 'low-power' });
+		} catch {
+			message(fig, fig.dataset.webgl!, true);
+			return;
+		}
+		renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+		renderer.localClippingEnabled = true;
+		const toile = renderer.domElement;
+		scene3.prepend(toile);
+		const scene = new THREE.Scene();
+		const camera = new THREE.PerspectiveCamera(35, 1, 1, 10000);
+		const controls = new OrbitControls(camera, toile);
+		scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.75));
+		const soleil = new THREE.DirectionalLight(0xffffff, 2.0);
+		soleil.position.set(300, 400, 200);
+		scene.add(soleil);
+		const contre = new THREE.DirectionalLight(0xffffff, 0.6);
+		contre.position.set(-300, -150, -250);
+		scene.add(contre);
+
+		// Dessin à la demande : rien ne tourne tant qu'on ne touche pas à la vue
+		let prevu = false;
+		const dessiner = () => {
+			if (prevu) return;
+			prevu = true;
+			requestAnimationFrame(() => { prevu = false; renderer.render(scene, camera); });
+		};
+		controls.addEventListener('change', dessiner);
+
+		const redim = new ResizeObserver(() => {
+			const w = scene3.clientWidth, h = scene3.clientHeight;
+			if (!w || !h) return;
+			renderer.setSize(w, h, false);
+			camera.aspect = w / h;
+			camera.updateProjectionMatrix();
+			dessiner();
+		});
+		const stop = () => {
+			scene.traverse((o: any) => { if (o.isLineSegments) o.geometry.dispose(); });
+			redim.disconnect();
+			controls.dispose();
+			scene.traverse((o: any) => { o.material?.dispose?.(); if (o.geometry?.type === 'PlaneGeometry') o.geometry.dispose(); });
+			renderer.dispose();
+			renderer.forceContextLoss();
+			toile.remove();
+			actives.delete(fig);
+		};
+		actives.set(fig, stop);
+		toile.addEventListener('webglcontextlost', (e) => {
+			e.preventDefault();
+			stop();
+			message(fig, fig.dataset.perdu!, true);
+		});
+
+		const modele = new THREE.Group();
+		modele.rotation.x = -Math.PI / 2; // Z en haut dans les fichiers, Y en haut ici
+		scene.add(modele);
+		const groupes: THREE.Group[] = [];
+		// Coupe pleine : un plan partagé par tous les matériaux ; le tampon stencil repère l'intérieur
+		// tranché de chaque pièce, et un couvercle à sa couleur le remplit (sinon on verrait la pièce creuse)
+		const plan = new THREE.Plane();
+		const plans: THREE.Plane[] = [];
+		const masques: THREE.Mesh[] = [];
+		const couvercles: THREE.Mesh[] = [];
+		const contours: THREE.LineSegments[] = []; // bord de la coupe, une par pièce, même trait que les arêtes
+		const principaux: THREE.Mesh[][] = []; // maillages de chaque pièce, un par pose
+		const noir = new THREE.LineBasicMaterial({ color: 0x1d2731, transparent: true, opacity: 0.4 });
+		const masque = (cote: THREE.Side, op: THREE.StencilOp) => new THREE.MeshBasicMaterial({
+			side: cote, clippingPlanes: plans, depthWrite: false, depthTest: false, colorWrite: false,
+			stencilWrite: true, stencilFunc: THREE.AlwaysStencilFunc, stencilFail: op, stencilZFail: op, stencilZPass: op,
+		});
+		try {
+			const poses = pieces.some((p: any) => p.poses)
+				? await fetch(fig.dataset.dossier + 'poses.json').then((r) => { if (!r.ok) throw new Error('poses'); return r.json(); })
+				: {};
+			const geos = await Promise.all(pieces.map((p: any) => geometrie(fig.dataset.dossier + p.fichier)));
+			geos.forEach((g, i) => {
+				const p = pieces[i];
+				const grp = new THREE.Group();
+				const mat = new THREE.MeshStandardMaterial({ color: p.couleur, roughness: p.metal ? 0.35 : 0.62, metalness: p.metal ? 0.6 : 0.04, side: THREE.DoubleSide, clippingPlanes: plans });
+				const aretes = p.aretes ? new THREE.EdgesGeometry(g, 28) : null;
+				const trait = new THREE.LineBasicMaterial({ color: 0x1d2731, transparent: true, opacity: 0.4, clippingPlanes: plans });
+				const masquesMat = [masque(THREE.BackSide, THREE.IncrementWrapStencilOp), masque(THREE.FrontSide, THREE.DecrementWrapStencilOp)];
+				const liste: THREE.Mesh[] = [];
+				for (const M of (p.poses ? poses[p.poses] : [null]) as (number[][] | null)[]) {
+					const placer = <T extends THREE.Object3D>(o: T) => { if (M) { o.matrixAutoUpdate = false; o.matrix.set(...(M.flat() as [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number])); } grp.add(o); return o; };
+					liste.push(placer(new THREE.Mesh(g, mat)));
+					if (aretes) placer(new THREE.LineSegments(aretes, trait));
+					if (!p.ouvert) for (const mm of masquesMat) {
+						const m = placer(new THREE.Mesh(g, mm));
+						m.renderOrder = i + 1;
+						masques.push(m);
+					}
+				}
+				principaux.push(liste);
+				const couv = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshStandardMaterial({
+					color: new THREE.Color(p.couleur).multiplyScalar(0.82), roughness: 0.8, metalness: 0, side: THREE.DoubleSide,
+					stencilWrite: true, stencilRef: 0, stencilFunc: THREE.NotEqualStencilFunc,
+					stencilFail: THREE.ReplaceStencilOp, stencilZFail: THREE.ReplaceStencilOp, stencilZPass: THREE.ReplaceStencilOp,
+				}));
+				couv.renderOrder = i + 1.1;
+				couv.onAfterRender = (r) => r.clearStencil(); // la pièce suivante repart d'un tampon vide
+				scene.add(couv);
+				couvercles.push(couv);
+				const ct = new THREE.LineSegments(new THREE.BufferGeometry(), noir);
+				ct.renderOrder = 1000; // après les couvercles
+				ct.visible = false;
+				grp.add(ct);
+				contours.push(ct);
+				modele.add(grp);
+				groupes.push(grp);
+			});
+		} catch {
+			stop();
+			message(fig, fig.dataset.erreur!, true);
+			return;
+		}
+		(fig.querySelector('.etat') as HTMLElement).hidden = true;
+
+		// Centre et cadrage d'après l'encombrement réel
+		const boite = new THREE.Box3().setFromObject(modele);
+		modele.position.sub(boite.getCenter(new THREE.Vector3()));
+		const rayon = boite.getSize(new THREE.Vector3()).length() / 2;
+		couvercles.forEach((c) => c.scale.setScalar(rayon * 8));
+		// Profondeur visible à l'échelle du modèle (un tunnel de 3 m dépassait les 10 m fixes) ;
+		// rapport loin / près tenu à 8000 pour la précision de profondeur, recul plafonné en deçà
+		camera.near = rayon / 200;
+		camera.far = rayon * 40;
+		camera.updateProjectionMatrix();
+		controls.maxDistance = rayon * 20;
+		// Axes des fichiers (Z en haut) exprimés dans la scène (Y en haut)
+		const AXES = [new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0)];
+		let dernierAxe = '', sens = 1;
+		const recentrer = () => {
+			// Recul : 3,2 rayons, ou plus si un coin de la boîte sort du champ (modèle haut et mince)
+			const dir = new THREE.Vector3(1.3, 0.9, 1.1).normalize();
+			const droite = new THREE.Vector3().crossVectors(camera.up, dir).normalize();
+			const haut = new THREE.Vector3().crossVectors(dir, droite);
+			const tv = Math.tan((camera.fov * Math.PI) / 360), th = tv * (scene3.clientWidth / scene3.clientHeight || camera.aspect);
+			const demi = boite.getSize(new THREE.Vector3()).multiplyScalar(0.5);
+			let recul = rayon * 3.2;
+			for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+				const c = new THREE.Vector3(sx * demi.x, sy * demi.y, sz * demi.z);
+				recul = Math.max(recul, 1.08 * (c.dot(dir) + Math.max(Math.abs(c.dot(haut)) / tv, Math.abs(c.dot(droite)) / th)));
+			}
+			camera.position.copy(dir).multiplyScalar(recul);
+			controls.target.set(0, 0, 0);
+			controls.update();
+			dessiner();
+		};
+		const appliquer = () => {
+			const eclate = (fig.querySelector('.eclate') as HTMLInputElement).checked;
+			fig.querySelectorAll<HTMLInputElement>('input[data-i]').forEach((c) => {
+				const i = Number(c.dataset.i);
+				groupes[i].visible = c.checked;
+				const e = pieces[i].eclate;
+				if (eclate && Array.isArray(e)) groupes[i].position.set(e[0], e[1], e[2]);
+				else groupes[i].position.set(0, 0, eclate ? e || 0 : 0);
+			});
+			// Coupe : le curseur parcourt l'encombrement des pièces visibles, éclaté compris
+			const axe = (fig.querySelector('.axe') as HTMLSelectElement).value;
+			const niveau = fig.querySelector('.niveau') as HTMLInputElement;
+			const inverser = fig.querySelector('.inverser') as HTMLInputElement;
+			niveau.disabled = inverser.disabled = axe === '';
+			plans.length = 0;
+			if (axe !== '') {
+				// au choix de l'axe, on enlève la moitié tournée vers la caméra : la face coupée est en vue
+				if (axe !== dernierAxe) sens = camera.position.dot(AXES[Number(axe)]) >= 0 ? 1 : -1;
+				const a = AXES[Number(axe)].clone().multiplyScalar(sens);
+				modele.updateMatrixWorld(true);
+				let min = Infinity, max = -Infinity;
+				const b = new THREE.Box3(), coin = new THREE.Vector3();
+				groupes.forEach((grp, i) => {
+					if (!grp.visible) return;
+					for (const me of principaux[i]) {
+						b.setFromObject(me);
+						for (let k = 0; k < 8; k++) {
+							const s = coin.set(k & 1 ? b.max.x : b.min.x, k & 2 ? b.max.y : b.min.y, k & 4 ? b.max.z : b.min.z).dot(a);
+							min = Math.min(min, s);
+							max = Math.max(max, s);
+						}
+					}
+				});
+				if (min < max) {
+					const f = Number(niveau.value) / 1000;
+				const v = sens > 0 ? min + (max - min) * f : max - (max - min) * f; // curseur toujours dans le sens de l'axe
+					// garde ce qui est sous la coupe (coordonnée ≤ v), ou l'autre côté
+					if (inverser.checked) plan.set(a, -v); else plan.set(a.clone().negate(), v);
+					plans.push(plan);
+				}
+			}
+			dernierAxe = axe;
+			const coupe = plans.length > 0;
+			masques.forEach((m) => (m.visible = coupe));
+			if (coupe) tracerContours();
+			else contours.forEach((ct) => (ct.visible = false));
+			couvercles.forEach((c, i) => {
+				c.visible = coupe && groupes[i].visible && !pieces[i].ouvert;
+				if (!c.visible) return;
+				plan.coplanarPoint(c.position);
+				c.lookAt(c.position.clone().sub(plan.normal)); // tourné vers le côté enlevé
+			});
+			dessiner();
+		};
+		// Bord de la coupe : intersection du plan avec chaque triangle, dans le repère de la pièce
+		const inverse = new THREE.Matrix4(), local = new THREE.Plane();
+		let tampon = new Float32Array(0);
+		const tracerContours = () => {
+			const ecart = rayon * 2e-4; // un cheveu vers l'œil, pour passer devant le couvercle
+			groupes.forEach((grp, i) => {
+				const ct = contours[i];
+				ct.visible = grp.visible && !pieces[i].ouvert;
+				if (!ct.visible) return;
+				let n = 0;
+				const d = [0, 0, 0];
+				for (const me of principaux[i]) {
+					// plan dans le repère du maillage ; une pose que le plan ne touche pas est sautée
+					local.copy(plan).applyMatrix4(inverse.copy(me.matrixWorld).invert());
+					const geo = me.geometry;
+					if (!geo.boundingSphere) geo.computeBoundingSphere();
+					if (Math.abs(local.distanceToPoint(geo.boundingSphere!.center)) > geo.boundingSphere!.radius) continue;
+					const { x: nx, y: ny, z: nz } = local.normal, c = local.constant;
+					const ox = -nx * ecart, oy = -ny * ecart, oz = -nz * ecart;
+					const e = me.matrix.elements; // pose dans la pièce (identité sans poses)
+					const pos = geo.attributes.position.array as Float32Array;
+					for (let t = 0; t < pos.length; t += 9) {
+						for (let k = 0; k < 3; k++) d[k] = nx * pos[t + 3 * k] + ny * pos[t + 3 * k + 1] + nz * pos[t + 3 * k + 2] + c;
+						if ((d[0] < 0) === (d[1] < 0) && (d[1] < 0) === (d[2] < 0)) continue;
+						if (tampon.length < n + 6) { const plus = new Float32Array(Math.max(4096, tampon.length * 2)); plus.set(tampon.subarray(0, n)); tampon = plus; }
+						for (let k = 0; k < 3; k++) {
+							const a = k, b = (k + 1) % 3;
+							if ((d[a] < 0) === (d[b] < 0)) continue;
+							const f = d[a] / (d[a] - d[b]), pa = t + 3 * a, pb = t + 3 * b;
+							const x = pos[pa] + (pos[pb] - pos[pa]) * f + ox;
+							const y = pos[pa + 1] + (pos[pb + 1] - pos[pa + 1]) * f + oy;
+							const z = pos[pa + 2] + (pos[pb + 2] - pos[pa + 2]) * f + oz;
+							tampon[n++] = e[0] * x + e[4] * y + e[8] * z + e[12];
+							tampon[n++] = e[1] * x + e[5] * y + e[9] * z + e[13];
+							tampon[n++] = e[2] * x + e[6] * y + e[10] * z + e[14];
+						}
+					}
+				}
+				ct.geometry.dispose();
+				ct.geometry = new THREE.BufferGeometry();
+				ct.geometry.setAttribute('position', new THREE.BufferAttribute(tampon.slice(0, n), 3));
+			});
+		};
+		fig.onchange = fig.oninput = appliquer; // une seule écoute, même après une relance ; oninput : le curseur suit le doigt
+		(fig.querySelector('.recentrer') as HTMLButtonElement).onclick = recentrer;
+		redim.observe(scene3);
+		appliquer();
+		recentrer();
+	}
+
+	const obs = new IntersectionObserver((entrees) => {
+		for (const e of entrees) if (e.isIntersecting) { obs.unobserve(e.target); demarrer(e.target as HTMLElement); }
+	}, { rootMargin: '200px' });
+	document.querySelectorAll<HTMLElement>('.vue3d').forEach((f) => obs.observe(f));
+	// Retour arrière depuis le cache du navigateur : la vue a été libérée, on la relance
+	addEventListener('pageshow', (e) => { if (e.persisted) document.querySelectorAll<HTMLElement>('.vue3d').forEach((f) => demarrer(f)); });
+</script>

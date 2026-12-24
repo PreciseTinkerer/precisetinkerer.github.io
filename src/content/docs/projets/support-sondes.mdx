@@ -1,0 +1,121 @@
+---
+title: Atlas Scientific probe storage stand
+description: Four test tubes to store pH, dissolved oxygen, conductivity and temperature probes over winter, with a back plate that winds the cables.
+sidebar:
+  order: 3
+---
+
+import { Aside, Badge, LinkCard } from '@astrojs/starlight/components';
+import Vue3D from '../../../components/Vue3D.astro';
+import { Image } from 'astro:assets';
+import ensemble from '../../../assets/support-sondes/ensemble.png';
+import dos from '../../../assets/support-sondes/dos.png';
+import coupe from '../../../assets/support-sondes/coupe-ph.png';
+
+<Badge text="In use" variant="success" /> <Badge text="Version v12" variant="tip" />
+
+## What it is for
+
+In winter, growing stops and the probes come out of the tanks. They are not all stored the same
+way: a **pH** probe that dries out is ruined, a **conductivity** probe is kept dry. This stand keeps
+the four probes of the [measuring box](/projets/boite-mesure/) in one place, each one the way its
+maker asks, with its cable wound behind.
+
+<Image src={ensemble} alt="Stand printed in white: four test tubes on a base, probes in place, cable-reel back plate behind" />
+
+## How it works
+
+| Probe | Storage | Tube |
+|---|---|---|
+| **pH** | **wet**: 5.6 mL of Atlas storage solution | tapped: the probe stays clamped in its fitting, screwed in. The tube is closed, the solution does not evaporate |
+| **Dissolved oxygen** | **wet**: 5.6 mL of Zero D.O. solution, or tap water | tapped, like pH |
+| **Conductivity** K 1.0 | **dry**, rinsed with clean water | plain: the probe slides in and rests on the bottom, drain slots at the foot |
+| **Temperature** PT-1000 | **dry**, rinsed | plain, like conductivity |
+
+**The fitting is the cap.** In use, each probe is clamped in an Atlas "Probe Pipe Fitting" with a
+**1/2" NPT** thread, screwed into a PVC tee. For storage, unscrew the fitting from the tee and screw
+it into the tube, probe included: nothing to take apart, and the tip always stops **8 mm above the
+bottom**, 25 mm deep in the solution.
+
+<Image src={coupe} alt="Section of the pH tube: fitting screwed into the thread, probe in the solution, tip 8 mm above the bottom" />
+
+## Printed parts
+
+Turn the stand, tick "Exploded" to move the back plate away and lift the probes. A lengthwise
+**section** shows the thread and the solution of a tube.
+
+<Vue3D
+	lang="en"
+	dossier="support-sondes"
+	hauteur="30rem"
+	pieces={[
+		{ fichier: 'eprouvettes.3mf', nom: 'Tubes and base', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'dos.3mf', nom: 'Cable-reel back plate', matiere: 'asa-signal-white', aretes: true, eclate: [0, 45, 0] },
+		{ fichier: 'raccord.3mf', nom: 'Atlas 1/2" NPT fittings', couleur: '#2b2d30', eclate: 60 },
+		{ fichier: 'sonde.3mf', nom: 'Probes (approx.)', couleur: '#c9ced4', eclate: 60 },
+		{ fichier: 'cables.3mf', nom: 'Wound cables', couleur: '#1f2124', eclate: [0, 45, 0] },
+		{ fichier: 'solution.3mf', nom: 'Storage solution', couleur: '#7fb3d9' },
+		{ fichier: 'aimants.3mf', nom: 'Magnets (optional)', couleur: '#c4c9d0', metal: true },
+	]}
+/>
+
+<LinkCard title="Download on Printables" description="Ready-to-print 3MF files, thread test ring, STEP" href="https://www.printables.com/model/1945724-atlas-scientific-probe-storage-stand-ph-do-ec-pt-1" />
+<LinkCard title="Sources on GitHub" description="SolidCraft models, 3MF and STEP" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/models/probe-stand" />
+
+**Design points that matter**
+
+- **203 × 60 mm base, four tubes** engraved EC · pH · DO · Temp, in the order of the measuring box
+  sockets.
+- **Cable-reel back plate**: two half-disc cleats per probe, radius 18 mm (the cable's bend
+  radius), about **1 m of cable in 4 turns**. At the top, a U cradle holds the SMA or BNC connector.
+- **No screws on the back plate**: two tenons at the bottom, two keyhole clips at the top. Hold it
+  6 mm higher, push it against the tubes, then slide it down 6 mm to lock it.
+- **Mounting of your choice**: two Ø 3 screws, or four 19 × 9 × 4.6 mm magnets clipped under the
+  base, for a steel shelf.
+
+<Image src={dos} alt="Back plate seen from behind: two cleats per probe, wound cables, connectors in their cradle at the top" />
+
+| Print | Setting |
+|---|---|
+| Material | ASA (PETG possible) |
+| Layers | 0.2 mm, 4 perimeters, 40 % gyroid infill |
+| Supports | none: tubes upright, base on the bed; back plate lying on its front face |
+| Before the first probe | fill the tubes with water and leave them 24 h on a paper towel: a leak shows at once |
+
+<Aside type="tip" title="Print the test ring first">
+The 1/2" NPT thread is modelled with **0.5 mm radial clearance**. On my printer about 0.3 mm of it
+is lost: the bare fitting goes in about 14.5 mm by hand, then locks firmly. The test ring (included)
+tells you in a few minutes whether your printer does the same, before printing the whole stand.
+</Aside>
+
+## Hardware
+
+| Part | Quantity |
+|---|---|
+| Atlas Scientific "Probe Pipe Fitting" 1/2" NPT | 1 per wet probe (pH, DO) |
+| Teflon tape | 3 or 4 turns per fitting |
+| Ø 3 × 10 mm screws or longer, or 19 × 9 × 4.6 mm magnets | 2 screws, or 4 magnets (optional) |
+
+Probes used (Atlas datasheets): conductivity K 1.0 Ø 12 mm, pH Ø 12 mm, dissolved oxygen Ø 16.5 mm,
+PT-1000 sheath Ø 6 mm.
+
+<Aside type="caution">
+- **Tighten by hand**, then 1 or 2 turns at most: a forced NPT thread splits printed plastic.
+  Teflon in the direction of the thread.
+- **Never distilled or RO water** for the pH probe: only its storage solution.
+- **Keep above freezing**: a frozen pH probe is ruined.
+- Back in service, **recalibrate pH** (3 points).
+</Aside>
+
+## Project status
+
+| Item | Status |
+|---|---|
+| Stand and back plate v12 | printed, in use |
+| Published version | back plate with wider cable columns (6 mm between two columns, for the Ø 5 PT-1000 cable) and keyhole clips: **not printed yet in this exact form** |
+| Dissolved oxygen probe | planned for 2027; its tube is already there |
+
+## License
+
+**3D model**: Open Community License v1.1 + GAtt (attribution) — print, modify and use for
+yourself, yes; selling prints or kits, on request.

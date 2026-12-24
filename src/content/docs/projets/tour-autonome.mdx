@@ -1,0 +1,116 @@
+---
+title: Standalone tower
+description: A complete hydroponic tower on its own — tank, pump, aeration and pots — to set up anywhere, without the rest of the system.
+sidebar:
+  order: 6
+---
+
+import { Aside, Badge, LinkCard, CardGrid } from '@astrojs/starlight/components';
+import { Image } from 'astro:assets';
+import Lien from '../../../components/Lien.astro';
+import LienCarte from '../../../components/LienCarte.astro';
+import Vue3D from '../../../components/Vue3D.astro';
+import salades from '../../../assets/photos/tour-isolant.jpg';
+import entiere from '../../../assets/photos/tour-entiere.jpg';
+
+<Badge text="No longer current" variant="default" /> <Badge text="Towers v1, 2026 season" variant="tip" />
+
+## What it is for
+
+Want **one tower, not a whole system**? This version has everything it needs: its own reservoir in
+the tank at its foot, its pump, its aeration and its float valve. A power outlet and water are
+enough. It is the first version of my <Lien href="/projets/tours/">hydroponic towers</Lien>; three of them ran through the whole 2026 season.
+
+<CardGrid>
+	<Image src={entiere} class="haute" alt="A whole tower in use, from the black tank to the top, background blurred" />
+	<Image src={salades} alt="The foot of a tower: its tank wrapped in foil bubble insulation, basil in the first pots" />
+</CardGrid>
+
+## How it works
+
+The water runs in a closed loop, from the tank to the top and back:
+
+| Step | Where |
+|---|---|
+| 1. The **pump** at the bottom of the tank pushes the solution | through the pump pipe, up to the bottom pot |
+| 2. It rises through the **central tube** of the stacked pots | in the core of the column |
+| 3. The water comes out through the three windows of the **central head** | inside the top pot |
+| 4. The **top pot** has a bottom pierced with six holes | it rains onto the cubes in the baskets |
+| 5. It runs through the cubes from pot to pot, then through the **filter** of the bottom pot | and falls back into the tank |
+
+Next to the loop:
+
+- The **air pump** aerates the solution in the tank.
+- The **float valve** keeps the tank level when connected to a water supply or a larger reservoir.
+  Without it, you fill the tank by hand.
+- The top pot carries an **engraved gauge**, "min" / "max".
+
+Turn the tower around, and use a **lengthwise section** to see the central tube running through the
+pots, and the pump at the bottom of the tank.
+
+<Vue3D
+	dossier="tour-v1"
+	lang="en"
+	hauteur="36rem"
+	pieces={[
+		{ fichier: 'etage.3mf', nom: 'Pots (8)', matiere: 'asa-signal-white', aretes: true, poses: 'etage' },
+		{ fichier: 'tete.3mf', nom: 'Top pot, head and cover', matiere: 'asa-signal-white', aretes: true, eclate: 80 },
+		{ fichier: 'plug.3mf', nom: 'Pocket plugs (2)', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'down.3mf', nom: 'Bottom pot', matiere: 'asa-signal-white', aretes: true },
+		{ fichier: 'mesh.3mf', nom: 'Foam filter', couleur: '#5b6168' },
+		{ fichier: 'pipe.3mf', nom: 'Pump pipe', couleur: '#e6eaee' },
+		{ fichier: 'bac.3mf', nom: 'Tank', matiere: 'asa-jet-black', aretes: true },
+		{ fichier: 'bac_cover.3mf', nom: 'Tank lid', matiere: 'asa-jet-black', aretes: true },
+		{ fichier: 'bac_plug.3mf', nom: 'Tank lid plug', matiere: 'asa-jet-black', aretes: true },
+		{ fichier: 'bac_down.3mf', nom: 'Tank bottom', matiere: 'asa-jet-black', aretes: true },
+		{ fichier: 'socle.3mf', nom: 'Base, legs and feet', matiere: 'asa-jet-black', aretes: true },
+		{ fichier: 'pompes.3mf', nom: 'Pump, air pump, float valve', couleur: '#4a5058' },
+		{ fichier: 'panier.3mf', nom: 'Baskets', couleur: '#3a4047', poses: 'panier' },
+		{ fichier: 'substrat.3mf', nom: 'Rock wool cubes', couleur: '#cdbb8c', poses: 'substrat' },
+	]}
+/>
+
+| Part | Role |
+|---|---|
+| **Pot** Ø 130 × 156 mm | three pockets tilted at 45°, a Ø 65 basket in each, a **central tube** for the rising water; pots clip together with a bayonet |
+| **Top pot** and **central head** | spread the water: bottom pierced with six holes, "min" / "max" gauge |
+| **Bottom pot** | no pockets, sits on the tank lid and holds the foam filter |
+| **Tank** Ø 215 mm | the reservoir, with its lid and bottom |
+| **Base** | plate under the tank, three legs tilted at 35° and three feet |
+| **Pocket plug** | closes a pocket left empty |
+| **Lid plug** | closes the crescent-shaped opening of the tank lid, next to the column |
+
+**Modular**: add or remove pots. My towers had 7; the model shows 8.
+
+<Aside type="caution">
+- Watch the **tank level** if the float valve is not connected: a pump running dry gets damaged,
+  and rock wool dries quickly in the sun.
+- The pump and air pump are **mains devices near water**: use an outlet protected by a residual
+  current device (RCD/GFCI), with drip loops on the cables.
+</Aside>
+
+**Driving the cycles**: a simple timer or smart plug is enough to run the pump in cycles. At home,
+each tower had its own Shelly relay, driven by Home Assistant.
+
+| Printing | Setting |
+|---|---|
+| Material | **ASA** (outdoors, in the sun); tank and base in black, the rest in white |
+
+**To buy**: a small submersible pump, a small air pump, a float valve, Ø 65 baskets and 40 mm rock
+wool cubes, a Ø 125 foam disc for the filter.
+
+## Project status
+
+| Item | Status |
+|---|---|
+| 3 towers of 7 pots | printed, in service in 2026 |
+| Next | the towers of the 2027 system move to <Lien href="/projets/tours/">v2</Lien>: shared drip watering, no tank per tower |
+
+<CardGrid>
+	<LienCarte title="Towers v2" description="The 2027 system version: drippers, legs, rotating tower" href="/projets/tours/" />
+	<LinkCard title="Source code and models" description="SolidCraft models and 3MF files" href="https://github.com/PreciseTinkerer/hydroponie/tree/main/models/standalone-tower" />
+</CardGrid>
+
+## License
+
+**3D model**: Open Community License v1.1 + GAtt (attribution).

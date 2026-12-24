@@ -1,0 +1,7 @@
+---
+/** LinkCard de Starlight, absente du site public si la page visée n'y est pas encore. */
+import { LinkCard } from '@astrojs/starlight/components';
+import { enLigne } from '../data/publication';
+const { title, description, href } = Astro.props as { title: string; description?: string; href: string };
+---
+{enLigne(href) && <LinkCard title={title} description={description} href={href} />}

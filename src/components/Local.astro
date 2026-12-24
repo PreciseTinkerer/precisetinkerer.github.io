@@ -1,0 +1,5 @@
+---
+/** Contenu montré seulement dans le site local (pas encore publié). */
+import { PUBLIC } from '../data/publication';
+---
+{!PUBLIC && <slot />}
