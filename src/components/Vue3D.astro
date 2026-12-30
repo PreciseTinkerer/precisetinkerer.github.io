@@ -10,10 +10,12 @@ interface Piece {
 	nom: string; // libellé de la case à cocher
 	matiere?: CleMatiere; // pièce imprimée : teinte du filament réel (src/data/matieres.ts)
 	couleur?: string; // pièce achetée (carte, vis…)
+	groupe?: string; // bouton de groupe sous la vue  (à partir d'une dizaine de pièces)
 	eclate?: number | [number, number, number]; // vue éclatée : levée en mm (Z), ou déplacement [x, y, z] en mm
 	metal?: boolean;
 	aretes?: boolean; // dessine les arêtes (pièces imprimées)
 	poses?: string; // clé de poses.json du dossier : même maillage posé plusieurs fois (matrices 4 × 4, ligne par ligne)
+	opacite?: number; // pièce translucide (toile de tente…), de 0 à 1 ; à combiner avec `ouvert`
 	ouvert?: boolean; // maillage non fermé (export KiCad…) : tranché par la coupe, sans remplissage ni contour
 }
 interface Props {
@@ -26,37 +28,60 @@ const { dossier, lang = 'fr', hauteur = '28rem' } = Astro.props;
 const pieces = Astro.props.pieces.map((p) => ({ ...p, couleur: p.matiere ? MATIERES[p.matiere].couleur : p.couleur ?? '#888888' }));
 const matieres = [...new Set(Astro.props.pieces.flatMap((p) => (p.matiere ? [p.matiere] : [])))].map((m) => MATIERES[m]);
 const T = {
-	fr: { charge: 'Chargement de la vue 3D…', erreur: 'La vue 3D n’a pas pu être chargée.', webgl: 'Le navigateur refuse la 3D pour l’instant. Réessaie ; sinon ferme l’onglet et rouvre la page.', perdu: 'La vue 3D a été interrompue par le navigateur.', reessayer: 'Réessayer', eclate: 'Éclaté', vue: 'Recentrer', aide: 'Glisser pour tourner · molette ou pincer pour zoomer', imprime: 'Pièces imprimées', coupe: 'Coupe', aucune: 'aucune', axes: ['longueur (X)', 'largeur (Y)', 'hauteur (Z)'], position: 'Position de la coupe', inverser: 'Autre côté' },
-	en: { charge: 'Loading 3D view…', erreur: 'The 3D view could not be loaded.', webgl: 'The browser refuses 3D for now. Try again; otherwise close the tab and reopen the page.', perdu: 'The 3D view was interrupted by the browser.', reessayer: 'Try again', eclate: 'Exploded', vue: 'Reset view', aide: 'Drag to rotate · scroll or pinch to zoom', imprime: 'Printed parts', coupe: 'Section', aucune: 'none', axes: ['length (X)', 'width (Y)', 'height (Z)'], position: 'Section position', inverser: 'Other side' },
+	fr: { charge: 'Chargement de la vue 3D…', erreur: 'La vue 3D n’a pas pu être chargée.', webgl: 'Le navigateur refuse la 3D pour l’instant. Réessaie ; sinon ferme l’onglet et rouvre la page.', perdu: 'La vue 3D a été interrompue par le navigateur.', reessayer: 'Réessayer', eclate: 'Éclaté', vue: 'Recentrer', imprime: 'Pièces imprimées', coupe: 'Coupe', aucune: 'aucune', axes: ['longueur (X)', 'largeur (Y)', 'hauteur (Z)'], position: 'Position de la coupe', inverser: 'Autre côté', groupes: 'Groupes de pièces', liste: 'Toutes les pièces', options: 'Vue en coupe', tout: 'Tout afficher', masquer: 'Masquer', isoler: 'Isoler', fermer: 'Fermer', toucher: 'Glisse pour tourner, pince ou molette pour zoomer. Touche une pièce pour la nommer, la masquer ou l’isoler.' },
+	en: { charge: 'Loading 3D view…', erreur: 'The 3D view could not be loaded.', webgl: 'The browser refuses 3D for now. Try again; otherwise close the tab and reopen the page.', perdu: 'The 3D view was interrupted by the browser.', reessayer: 'Try again', eclate: 'Exploded', vue: 'Reset view', imprime: 'Printed parts', coupe: 'Section', aucune: 'none', axes: ['length (X)', 'width (Y)', 'height (Z)'], position: 'Section position', inverser: 'Other side', groupes: 'Part groups', liste: 'All parts', options: 'Section view', tout: 'Show all', masquer: 'Hide', isoler: 'Isolate', fermer: 'Close', toucher: 'Drag to rotate, pinch or scroll to zoom. Tap a part to name it, hide it or isolate it.' },
 }[lang];
+const groupes = [...new Set(pieces.flatMap((p) => (p.groupe ? [p.groupe] : [])))];
+const eclatable = pieces.some((p) => p.eclate);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <figure class="vue3d not-content" data-dossier={`${base}/modeles/${dossier}/`} data-pieces={JSON.stringify(pieces)} data-erreur={T.erreur} data-webgl={T.webgl} data-perdu={T.perdu} data-reessayer={T.reessayer} data-charge={T.charge}>
 	<div class="scene" style={`height:${hauteur}`}>
 		<p class="etat">{T.charge}</p>
+		<div class="choix" hidden>
+			<span class="nom" aria-live="polite"></span>
+			<button type="button" class="masquer">{T.masquer}</button>
+			<button type="button" class="isoler">{T.isoler}</button>
+			<button type="button" class="fermer" aria-label={T.fermer}>×</button>
+		</div>
 	</div>
 	<figcaption>
-		<div class="cases">
-			{pieces.map((p, i) => (
-				<label><input type="checkbox" data-i={i} checked /><span class="pastille" style={`background:${p.couleur}`} />{p.nom}</label>
-			))}
-		</div>
+		<p class="aide">{T.toucher}</p>
+		{groupes.length > 0 && (
+			<div class="groupes" role="group" aria-label={T.groupes}>
+				{groupes.map((g) => <button type="button" data-groupe={g} aria-pressed="true">{g}</button>)}
+			</div>
+		)}
 		<div class="actions">
-			<label><input type="checkbox" class="eclate" />{T.eclate}</label>
 			<button type="button" class="recentrer">{T.vue}</button>
-			<span class="aide">{T.aide}</span>
+			<button type="button" class="tout" disabled>{T.tout}</button>
+			<label hidden={!eclatable}><input type="checkbox" class="eclate" />{T.eclate}</label>
 		</div>
-		<div class="coupe">
-			<label>{T.coupe}
-				<select class="axe">
-					<option value="">{T.aucune}</option>
-					{T.axes.map((a, i) => <option value={i}>{a}</option>)}
-				</select>
-			</label>
-			<input type="range" class="niveau" min="0" max="1000" value="500" aria-label={T.position} disabled />
-			<label><input type="checkbox" class="inverser" disabled />{T.inverser}</label>
-		</div>
+		<details>
+			<summary>{T.liste}</summary>
+			{(groupes.length > 0 ? groupes : [undefined]).map((g) => (
+				<fieldset>
+					<legend class={g ? undefined : 'sr-only'}>{g ?? T.liste}</legend>
+					{pieces.map((p, i) => p.groupe === g && (
+						<label><input type="checkbox" data-i={i} checked /><span class="pastille" style={`background:${p.couleur}`} />{p.nom}</label>
+					))}
+				</fieldset>
+			))}
+		</details>
+		<details>
+			<summary>{T.options}</summary>
+			<div class="coupe">
+				<label>{T.coupe}
+					<select class="axe">
+						<option value="">{T.aucune}</option>
+						{T.axes.map((a, i) => <option value={i}>{a}</option>)}
+					</select>
+				</label>
+				<input type="range" class="niveau" min="0" max="1000" value="500" aria-label={T.position} disabled />
+				<label><input type="checkbox" class="inverser" disabled />{T.inverser}</label>
+			</div>
+		</details>
 		{matieres.length > 0 && (
 			<div class="matieres">
 				{T.imprime} : {matieres.map((m, i) => (
@@ -74,7 +99,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	.etat[hidden] { display: none; }
 	.etat { pointer-events: none; position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; margin: 0; padding: 1rem; text-align: center; color: var(--ink-muted); }
 	figcaption { padding: 0.6rem 0.8rem; font-size: var(--sl-text-sm); display: grid; gap: 0.4rem; }
-	.cases, .actions, .coupe { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; align-items: center; }
+	.actions, .coupe { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem; align-items: center; }
 	label { display: inline-flex; gap: 0.35rem; align-items: center; cursor: pointer; }
 	.pastille { width: 0.8rem; height: 0.8rem; border-radius: 50%; display: inline-block; box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.25); vertical-align: -0.1rem; }
 	.matieres { color: var(--ink-muted); }
@@ -83,7 +108,24 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 	.etat :global(button) { pointer-events: auto; margin-top: 0.6rem; }
 	select { font: inherit; margin-left: 0.35rem; padding: 2px var(--space-1); border-radius: var(--radius-sm); border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); }
 	.niveau { flex: 1 1 10rem; min-width: 8rem; }
-	.aide { color: var(--ink-muted); margin-left: auto; }
+	.aide { color: var(--ink-muted); margin: 0; }
+	.groupes { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+	.vue3d button { min-height: 44px; padding-inline: 14px; }
+	.groupes button { flex: 1 1 auto; text-decoration: line-through; color: var(--ink-muted); }
+	.groupes button[aria-pressed='true'] { background: var(--leaf-soft); border-color: var(--leaf); color: var(--ink); text-decoration: none; }
+	.groupes button[aria-pressed='mixed'] { border-color: var(--leaf); border-style: dashed; color: var(--ink); text-decoration: none; }
+	.tout:disabled { opacity: 0.45; cursor: default; }
+	details { border-top: 1px solid var(--line); }
+	summary { cursor: pointer; padding: 10px 0; font-weight: 600; }
+	details[open] { padding-bottom: var(--space-2); }
+	fieldset { border: 0; margin: 0 0 var(--space-2); padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0 var(--space-4); }
+	fieldset label, .actions label { min-height: 36px; }
+	label[hidden] { display: none; }
+	legend { padding: 0; color: var(--ink-muted); }
+	details .pastille { box-shadow: inset 0 0 0 1px var(--line-strong); flex: none; }
+	.choix { position: absolute; inset: auto var(--space-2) var(--space-2); display: flex; gap: var(--space-2); align-items: center; padding: var(--space-2); background: var(--panel); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); touch-action: manipulation; }
+	.choix[hidden] { display: none; }
+	.nom { flex: 1 1 0; min-width: 0; font-weight: 600; font-size: var(--sl-text-sm); line-height: 1.25; }
 </style>
 
 <script>
@@ -206,6 +248,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 		const plans: THREE.Plane[] = [];
 		const masques: THREE.Mesh[] = [];
 		const couvercles: THREE.Mesh[] = [];
+		const matieresPieces: THREE.MeshStandardMaterial[] = [];
 		const contours: THREE.LineSegments[] = []; // bord de la coupe, une par pièce, même trait que les arêtes
 		const principaux: THREE.Mesh[][] = []; // maillages de chaque pièce, un par pose
 		const noir = new THREE.LineBasicMaterial({ color: 0x1d2731, transparent: true, opacity: 0.4 });
@@ -221,7 +264,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 			geos.forEach((g, i) => {
 				const p = pieces[i];
 				const grp = new THREE.Group();
-				const mat = new THREE.MeshStandardMaterial({ color: p.couleur, roughness: p.metal ? 0.35 : 0.62, metalness: p.metal ? 0.6 : 0.04, side: THREE.DoubleSide, clippingPlanes: plans });
+				const mat = new THREE.MeshStandardMaterial({ color: p.couleur, roughness: p.metal ? 0.35 : 0.62, metalness: p.metal ? 0.6 : 0.04, side: THREE.DoubleSide, clippingPlanes: plans, transparent: !!p.opacite, opacity: p.opacite ?? 1, depthWrite: !p.opacite });
+				matieresPieces.push(mat);
 				const aretes = p.aretes ? new THREE.EdgesGeometry(g, 28) : null;
 				const trait = new THREE.LineBasicMaterial({ color: 0x1d2731, transparent: true, opacity: 0.4, clippingPlanes: plans });
 				const masquesMat = [masque(THREE.BackSide, THREE.IncrementWrapStencilOp), masque(THREE.FrontSide, THREE.DecrementWrapStencilOp)];
@@ -389,10 +433,67 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 				ct.geometry.setAttribute('position', new THREE.BufferAttribute(tampon.slice(0, n), 3));
 			});
 		};
-		fig.onchange = fig.oninput = appliquer; // une seule écoute, même après une relance ; oninput : le curseur suit le doigt
 		(fig.querySelector('.recentrer') as HTMLButtonElement).onclick = recentrer;
+
+		// Pièces : les cases à cocher restent la seule source de l'état visible / masqué
+		const choix = fig.querySelector('.choix') as HTMLElement;
+		const cases = [...fig.querySelectorAll<HTMLInputElement>('input[data-i]')].sort((a, b) => Number(a.dataset.i) - Number(b.dataset.i));
+		const boutons = [...fig.querySelectorAll<HTMLButtonElement>('button[data-groupe]')];
+		const tout = fig.querySelector('.tout') as HTMLButtonElement;
+		const du = (b: HTMLButtonElement) => cases.filter((_, i) => pieces[i].groupe === b.dataset.groupe);
+		let choisie = -1;
+		const choisir = (i: number) => {
+			if (choisie >= 0) matieresPieces[choisie].color.set(pieces[choisie].couleur);
+			choisie = i;
+			if (i >= 0) matieresPieces[i].color.lerp(new THREE.Color(0x2f9fe0), 0.65); // visible sur le blanc comme sur le noir
+			choix.hidden = i < 0;
+			choix.querySelector('.nom')!.textContent = i < 0 ? '' : pieces[i].nom;
+			dessiner();
+		};
+		const maj = () => {
+			if (choisie >= 0 && !cases[choisie].checked) choisir(-1);
+			for (const b of boutons) {
+				const n = du(b).filter((c) => c.checked).length;
+				b.setAttribute('aria-pressed', n === 0 ? 'false' : n === du(b).length ? 'true' : 'mixed');
+			}
+			tout.disabled = cases.every((c) => c.checked);
+			appliquer();
+		};
+		for (const b of boutons) b.onclick = () => {
+			const montrer = b.getAttribute('aria-pressed') !== 'true';
+			du(b).forEach((c) => (c.checked = montrer));
+			maj();
+		};
+		tout.onclick = () => { choisir(-1); cases.forEach((c) => (c.checked = true)); maj(); };
+		(choix.querySelector('.masquer') as HTMLButtonElement).onclick = () => { cases[choisie].checked = false; maj(); };
+		(choix.querySelector('.isoler') as HTMLButtonElement).onclick = () => { cases.forEach((c, i) => (c.checked = i === choisie)); choisir(-1); maj(); };
+		(choix.querySelector('.fermer') as HTMLButtonElement).onclick = () => choisir(-1);
+		fig.onchange = fig.oninput = maj; // une seule écoute, même après une relance ; oninput : le curseur suit le doigt
+
+		// Un toucher court et sans glisser choisit la pièce sous le doigt (la toile translucide laisse passer)
+		const rayonVue = new THREE.Raycaster();
+		let depart: { x: number; y: number; t: number } | null = null;
+		toile.addEventListener('pointerdown', (e) => { depart = e.isPrimary ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null; });
+		toile.addEventListener('pointerup', (e) => {
+			const d = depart;
+			depart = null;
+			if (!d || !e.isPrimary || e.timeStamp - d.t > 500 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) return;
+			const r = toile.getBoundingClientRect();
+			rayonVue.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), camera);
+			let pleine = -1, claire = -1, dp = Infinity, dc = Infinity;
+			principaux.forEach((liste, i) => {
+				if (!groupes[i].visible) return;
+				for (const h of rayonVue.intersectObjects(liste, false)) {
+					if (plans.some((p) => p.distanceToPoint(h.point) < 0)) continue; // moitié enlevée par la coupe
+					if (pieces[i].opacite) { if (h.distance < dc) { dc = h.distance; claire = i; } }
+					else if (h.distance < dp) { dp = h.distance; pleine = i; }
+					break;
+				}
+			});
+			choisir(pleine >= 0 ? pleine : claire);
+		});
+		maj();
 		redim.observe(scene3);
-		appliquer();
 		recentrer();
 	}
 
