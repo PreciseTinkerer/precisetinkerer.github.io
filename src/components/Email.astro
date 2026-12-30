@@ -1,0 +1,16 @@
+---
+/** Contact address, written in clear only by the script: simple address harvesters read "contact (at) …". */
+interface Props { utilisateur?: string; domaine?: string; at?: string }
+const { utilisateur = 'contact', domaine = 'precisetinkerer.com', at = '(at)' } = Astro.props;
+---
+<span class="email" data-u={utilisateur} data-d={domaine}>{utilisateur} {at} {domaine}</span>
+
+<script>
+	document.querySelectorAll<HTMLElement>('.email').forEach((e) => {
+		const adresse = `${e.dataset.u}@${e.dataset.d}`;
+		const a = document.createElement('a');
+		a.href = `mailto:${adresse}`;
+		a.textContent = adresse;
+		e.replaceChildren(a);
+	});
+</script>
